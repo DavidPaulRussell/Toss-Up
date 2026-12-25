@@ -1,0 +1,1708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<!-- SPDX-License-Identifier: GPL-3.0-only · Copyright (C) 2026 RUSSELL PHILIP SMITHSON -->
+<title>Plume SSD-RAM-XPU</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #e9ecf1; --panel: #ffffff; --sunk: #f3f5f8; --ink: #141922; --muted: #586174; --line: #d3d9e2;
+  --accent: #b5600c; --accent-soft: #b5600c1f; --on-accent: #ffffff;
+  --host: #4c5fc2; --store: #1f8577; --ram: #8a4fb8; --good: #1f8577; --bad: #c0392b; --warn: #a66a00;
+  --scope: #0e1016;
+  --f-ui: "IBM Plex Sans Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1117; --panel: #151a23; --sunk: #10141b; --ink: #e4e8ef; --muted: #8a94a7; --line: #263042;
+  --accent: #f0a23b; --accent-soft: #f0a23b24; --on-accent: #1a1206;
+  --host: #8d9cf0; --store: #4cc4b2; --ram: #c49af0; --good: #4cc4b2; --bad: #ff7a6b; --warn: #e2b04a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0d1117; --panel: #151a23; --sunk: #10141b; --ink: #e4e8ef; --muted: #8a94a7; --line: #263042;
+  --accent: #f0a23b; --accent-soft: #f0a23b24; --on-accent: #1a1206;
+  --host: #8d9cf0; --store: #4cc4b2; --ram: #c49af0; --good: #4cc4b2; --bad: #ff7a6b; --warn: #e2b04a; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--f-ui); margin: 0; }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 28px; max-width: 1400px; margin: 0 auto; display: grid; gap: 14px; }
+button, input, select { font: inherit; color: inherit; }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+header.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.brand h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.brand .sub { color: var(--muted); font-size: 13px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.pill { font: 600 11px var(--f-ui); letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.ok { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, transparent); }
+.pill.off { border-style: dashed; }
+.pill.err { color: var(--bad); border-color: var(--bad); }
+.grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; align-items: start; }
+@media (max-width: 1000px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 12px; min-width: 0; }
+.label { font: 600 11px var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.plane { font: 600 10.5px var(--f-mono); color: var(--accent); letter-spacing: .04em; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.between { justify-content: space-between; }
+.note { color: var(--muted); font-size: 12.5px; margin: 0; }
+.btn { border: 1px solid var(--line); background: var(--sunk); border-radius: 7px; padding: 5px 11px; cursor: pointer; font-weight: 500; }
+.btn:hover:not(:disabled) { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.danger { color: var(--bad); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+:is(button, input, select, canvas):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type="number"] { width: 6em; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); font-family: var(--f-mono); }
+select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--sunk); max-width: 100%; }
+label.inl { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.msg { font: 12.5px var(--f-mono); min-height: 1.4em; overflow-wrap: anywhere; }
+.msg.err { color: var(--bad); } .msg.ok { color: var(--good); } .msg.warn { color: var(--warn); }
+.kv { display: grid; grid-template-columns: max-content minmax(0,1fr); gap: 2px 12px; font: 12.5px var(--f-mono); }
+.kv > span:nth-child(odd) { color: var(--muted); font-family: var(--f-ui); }
+.kv > span:nth-child(even) { overflow-wrap: anywhere; }
+.nsbar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.nsbar i { display: block; height: 100%; min-width: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.legend b { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.c-ns1 { background: var(--ram); } .c-ns2 { background: var(--store); } .c-ns3 { background: var(--accent); } .c-res { background: var(--line); }
+.c-host { background: var(--host); } .c-store { background: var(--store); }
+.bar { height: 8px; background: var(--sunk); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; padding: 5px 10px; cursor: pointer; color: var(--muted); font-weight: 500; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); }
+.live { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 560px) { .live { grid-template-columns: minmax(0, 1fr); } }
+.scope { position: relative; background: var(--scope); border-radius: 6px; overflow: hidden; aspect-ratio: 1; }
+.scope canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.scope .tag { position: absolute; left: 6px; bottom: 6px; right: 6px; font: 500 10.5px var(--f-mono); color: #c9cfdb; background: #0e1016c8; padding: 2px 6px; border-radius: 4px; }
+.chans { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.chan { border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px; font: 10.5px var(--f-mono); color: var(--muted); text-align: center; transition: background .25s; }
+.chan.host { background: color-mix(in srgb, var(--host) 30%, transparent); color: var(--ink); }
+.chan.store { background: color-mix(in srgb, var(--store) 30%, transparent); color: var(--ink); }
+.chan .k { display: block; font-size: 9.5px; letter-spacing: .04em; text-transform: uppercase; }
+.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+.meter { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; background: var(--sunk); min-width: 0; }
+.meter .v { font: 600 18px var(--f-mono); font-variant-numeric: tabular-nums; }
+.meter .u { font-size: 11.5px; color: var(--muted); }
+.split { display: grid; gap: 4px; }
+.split .r { display: grid; grid-template-columns: 92px minmax(0,1fr) 76px; gap: 8px; align-items: center; font-size: 12px; }
+.split .s { display: flex; height: 12px; border-radius: 3px; overflow: hidden; background: var(--sunk); }
+.split .s i { display: block; height: 100%; }
+.t-read { background: #6c7a93; } .t-check { background: #a0a9ba; } .t-xpu { background: var(--accent); } .t-write { background: var(--store); } .t-hash { background: var(--ram); } .t-wait { background: var(--line); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 11px var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl { overflow-x: auto; }
+.ok-t { color: var(--good); font-weight: 600; } .bad-t { color: var(--bad); font-weight: 600; }
+.tape { background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; font: 12px/1.55 var(--f-mono); max-height: 240px; overflow: auto; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.tape .PLAN { color: var(--host); font-weight: 600; } .tape .TOOL { color: var(--accent); font-weight: 600; } .tape .OBSERVE { color: var(--store); font-weight: 600; } .tape .EMIT { color: var(--bad); font-weight: 600; }
+.cols2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; align-items: start; }
+td.wrapcell { white-space: pre-line; overflow-wrap: anywhere; font: 12px/1.45 var(--f-mono); }
+@media (max-width: 1000px) { .cols2 { grid-template-columns: minmax(0,1fr); } }
+.calc { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--sunk); }
+.calc .out { font: 600 15px var(--f-mono); }
+.hidden { display: none !important; }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div class="brand"><h1>Plume SSD-RAM-XPU <span class="pill" id="ver" style="vertical-align:middle;letter-spacing:.04em"></span></h1>
+      <div class="sub">A frame stack on this machine's disk, a byte-addressable SSD-RAM tier, and XPUs inside the storage workers · Plume XPU 1.3.0 engine</div></div>
+    <div class="pills" id="pills"><span class="pill">starting</span></div>
+  </header>
+  <div id="fatal" class="msg err hidden" role="alert"></div>
+
+  <div class="grid">
+    <!-- DRIVE -->
+    <section class="panel" aria-labelledby="h-drive">
+      <div class="row between"><span class="label" id="h-drive">Drive · OPFS on this machine's disk</span><span class="plane">ns1 · ns2 · ns3</span></div>
+      <div class="kv" id="quota"><span>browser quota</span><span>checking…</span></div>
+      <div class="row">
+        <label class="inl" for="in-cap">capacity GiB <input id="in-cap" type="number" min="0.25" step="0.25" value="1"></label>
+        <button class="btn" id="b-max" title="Largest size this page may use">Max</button>
+        <label class="inl" for="in-ch">channels <select id="in-ch"></select></label>
+      </div>
+      <div class="row">
+        <label class="inl" for="in-seed">seed <input id="in-seed" type="number" min="0" value="7"></label>
+        <label class="inl" for="in-dens">density % <input id="in-dens" type="number" min="0" max="100" value="35"></label>
+        <label class="inl" for="in-s1">BF1 steps <input id="in-s1" type="number" min="1" max="1000" value="4" style="width:4.5em"></label>
+        <label class="inl" for="in-s2">BF2 steps <input id="in-s2" type="number" min="1" max="1000" value="2" style="width:4.5em"></label>
+      </div>
+      <div class="nsbar" id="nsbar" aria-hidden="true"></div>
+      <div class="legend" id="nsleg"></div>
+      <div class="row">
+        <button class="btn primary" id="b-format">Format</button>
+        <button class="btn hidden" id="b-resume">Resume format</button>
+        <button class="btn danger" id="b-erase">Erase drive</button>
+        <button class="btn" id="b-persist" title="Ask the browser not to evict this drive when the disk runs low">Keep</button>
+      </div>
+      <div class="bar" id="fbar"><i></i></div>
+      <div id="fmsg" class="msg"></div>
+      <div class="kv" id="drive"></div>
+    </section>
+
+    <!-- STREAM -->
+    <section class="panel" aria-labelledby="h-stream">
+      <div class="row between"><span class="label" id="h-stream">Stream the stack · one pass = BF1 then BF2 on every frame</span><span class="plane">planes II · III · IV</span></div>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Path">
+          <button data-mode="storage" aria-pressed="true">In-storage XPUs</button>
+          <button data-mode="host" aria-pressed="false">Host XPU</button>
+          <button data-mode="coop" aria-pressed="false">Cooperative</button>
+        </div>
+        <label class="inl" for="sel-engine">host engine <select id="sel-engine"></select></label>
+        <label class="inl" for="in-q">queue depth <input id="in-q" type="number" min="1" max="64" value="8" style="width:4.5em"></label>
+        <label class="inl" for="in-share">host channels <input id="in-share" type="number" min="1" max="15" value="1" style="width:4em"></label>
+      </div>
+      <p class="note" id="mode-note"></p>
+      <div class="row"><button class="btn primary" id="b-pass">Run pass</button><button class="btn" id="b-stop" disabled>Stop</button><span id="pmsg" class="msg"></span></div>
+      <div class="bar" id="pbar"><i></i></div>
+      <div class="live">
+        <div class="scope"><canvas id="cv" width="128" height="128" aria-label="Last frame written, digit-0 population of 8 lanes"></canvas><div class="tag" id="tag">no frame yet</div></div>
+        <div style="display:grid; gap:10px; min-width:0">
+          <div class="chans" id="chans" aria-label="Channel activity"></div>
+          <div class="meters">
+            <div class="meter"><div class="u">frames / s</div><div class="v" id="m-fps">—</div></div>
+            <div class="meter"><div class="u">disk traffic</div><div class="v" id="m-io">—</div></div>
+            <div class="meter"><div class="u">XPU M lane-updates/s</div><div class="v" id="m-mlu">—</div></div>
+            <div class="meter"><div class="u">host-link traffic</div><div class="v" id="m-link">—</div></div>
+            <div class="meter"><div class="u">ETA</div><div class="v" id="m-eta">—</div></div>
+          </div>
+          <div class="split" id="split"></div>
+          <div class="legend"><span><b class="t-read"></b>read</span><span><b class="t-check"></b>verify digest</span><span><b class="t-xpu"></b>XPU</span><span><b class="t-write"></b>write</span><span><b class="t-hash"></b>hash + record</span></div>
+        </div>
+      </div>
+      <div class="kv" id="little"></div>
+      <div id="rmsg" class="msg"></div>
+    </section>
+  </div>
+
+  <div class="cols2">
+    <!-- SSD-RAM -->
+    <section class="panel" aria-labelledby="h-ram">
+      <div class="row between"><span class="label" id="h-ram">SSD-RAM · ns1 as byte-addressable memory</span><span class="plane">plane I</span></div>
+      <p class="note">Each operation loads a 20-bit word, and half of them store x + (x² ∨ 5) mod 2²⁰ back. CXL-style puts a page cache and a double-buffered 64-byte write log in RAM in front of the file; BAR-style sends every access to the file uncached. Every load is checked against a shadow copy, and every touched word is read back from disk afterwards.</p>
+      <div class="row">
+        <label class="inl" for="in-cache">page cache MiB <input id="in-cache" type="number" min="1" max="2048" value="56" style="width:5em"></label>
+        <label class="inl" for="in-log">write log MiB <input id="in-log" type="number" min="1" max="512" value="8" style="width:5em"></label>
+        <label class="inl" for="in-ops">operations <input id="in-ops" type="number" min="1000" max="5000000" step="1000" value="200000" style="width:7em"></label>
+      </div>
+      <div class="row">
+        <label class="inl" for="in-alpha">locality <select id="in-alpha"><option value="0.005">very high (α 0.005)</option><option value="0.02" selected>high (α 0.02)</option><option value="0.2">medium (α 0.2)</option><option value="1">none, uniform (α 1)</option></select></label>
+        <label class="inl" for="in-store">stores % <input id="in-store" type="number" min="0" max="100" value="50" style="width:4.5em"></label>
+      </div>
+      <div class="row"><button class="btn primary" id="b-ram">Run CXL-style vs BAR-style</button><button class="btn" id="b-bench">Measure the medium</button><span id="ram-msg" class="msg"></span></div>
+      <div class="tbl"><table id="ram-t"></table></div>
+    </section>
+
+    <!-- VERIFY -->
+    <section class="panel" aria-labelledby="h-ver">
+      <div class="row between"><span class="label" id="h-ver">Verify · recompute frames from their seed</span><span class="plane">end to end</span></div>
+      <p class="note">Frames are regenerated from (seed, frame number), advanced through every pass on a host engine, and their digests compared with the records on disk. A different engine from the one that wrote a frame makes the check independent of it. The stack root is then re-derived from all records.</p>
+      <div class="row">
+        <label class="inl" for="in-samples">frames <input id="in-samples" type="number" min="1" max="256" value="6" style="width:4.5em"></label>
+        <label class="inl" for="sel-vengine">engine <select id="sel-vengine"></select></label>
+        <button class="btn primary" id="b-verify">Verify</button><span id="vmsg" class="msg"></span>
+      </div>
+      <div class="tbl"><table id="ver-t"></table></div>
+      <div class="tbl"><table id="roots-t"></table></div>
+    </section>
+  </div>
+
+  <!-- MODEL -->
+  <section class="panel" aria-labelledby="h-model">
+    <div class="row between"><span class="label" id="h-model">The note's 2 TiB SSD-RAM-XPU beside this machine</span><span class="plane">model · measured</span></div>
+    <p class="note">The modelled figures are taken from the operator's note <i>Architecting a 2 TiB NVMe SSD as a Unified Byte-Addressable Memory and Peer-to-Peer XPU Execution Tier</i> and the papers it cites; they describe CXL and GPU-initiated hardware a browser cannot reach. The measured figures come from this browser on this machine. The browser's file system sits on top of the OS page cache, so measured "disk" latencies may be RAM latencies.</p>
+    <div class="cols2">
+      <div class="tbl"><table id="ns-t"></table></div>
+      <div style="display:grid; gap:10px">
+        <div class="calc">
+          <span class="label">Little's law · requests in flight Q = T × L / size</span>
+          <div class="row">
+            <label class="inl" for="lq-media">medium <select id="lq-media"></select></label>
+            <label class="inl" for="lq-size">request <select id="lq-size"><option value="64">64 B cacheline</option><option value="512">512 B</option><option value="4096" selected>4 KiB page</option></select></label>
+            <label class="inl" for="lq-bw">link <select id="lq-bw"><option value="16e9">16 GB/s (CXL, PCIe 5 ×4)</option><option value="26e9" selected>26 GB/s (PCIe 4 ×16)</option><option value="32e9">32 GB/s (DDR5 channel)</option></select></label>
+          </div>
+          <div class="out" id="lq-out"></div>
+          <div class="note" id="lq-here"></div>
+        </div>
+        <div class="calc">
+          <span class="label">Attention near storage · host traffic, baseline ÷ ANS = (s + 1) / 2</span>
+          <div class="row"><label class="inl" for="ans-s">sequence length s <input id="ans-s" type="number" min="2" value="32768" style="width:7em"></label><span class="out" id="ans-out"></span></div>
+          <div class="note" id="ans-here"></div>
+        </div>
+        <div class="calc">
+          <span class="label">Cooperative split · α* = 2·B_PCI / (B_SSD + B_PCI)</span>
+          <div class="row"><label class="inl" for="al-r">B_SSD / B_PCI <input id="al-r" type="number" min="0.1" step="0.1" value="3" style="width:5em"></label><span class="out" id="al-out"></span></div>
+          <div class="note" id="al-here"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-log">
+    <div class="row between"><span class="label" id="h-log">Run log · BFTL/1 style</span><button class="btn" id="b-copylog">Copy log</button></div>
+    <pre class="tape" id="log" aria-live="polite"></pre>
+  </section>
+</div>
+
+<script>
+"use strict";
+const __mod_lcufa = (() => {
+// LCUF-A/0.3 — the LCUF array profile (ByteFoundry virtual XPU).
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 RUSSELL PHILIP SMITHSON
+//
+// An LCUF-style column language whose values are whole frames: 8 lanes x 128 x 128
+// words in the ring Z/p^n. It plays the role NumPy plays for Python: each row is one
+// array operation that a native backend runs over the whole frame.
+//
+//   LCUF-A/0.3
+//   module <name>
+//   ring p=<prime> n=<digits>
+//   frame lanes=8 height=128 width=128
+//   phase | id | op | inputs | output | arg
+//   init  | i1 | from2 | in | x | -
+//   step  | s1 | life  | x  | lo | -
+//   ...
+//   final | f1 | to2   | x  | out | -
+//   end
+//
+// Phases: init runs once, step runs n times, final runs once. `in` is the input
+// frame; the program must write `out`. Names are registers; a row's output must
+// differ from its inputs (the GPU cannot alias a written buffer).
+
+const LCUFA_LANGUAGE = "LCUF-A/0.3";
+const LANES = 8, HEIGHT = 128, WIDTH = 128, WORDS = LANES * HEIGHT * WIDTH;
+const MAX_SLOTS = 16, MAX_ROWS = 256, MAX_SOURCE_CHARS = 65536, MAX_STEPS = 100000;
+const LCUFA_COMPILER_VERSION = "0.3.2";
+const COLUMNS = ["phase", "id", "op", "inputs", "output", "arg"];
+
+// op name -> [code, inputs, takes const arg, neighbour access, description]
+const OPS = {
+  copy:  [1, 1, false, false, "copy a frame"],
+  life:  [2, 1, false, true,  "Life rule on digit 0 of each lane (alive = digit 0 ≠ 0) → 0/1"],
+  rot:   [3, 1, true,  false, "lane rotation: lane k takes lane (k + c) mod 8"],
+  nsum:  [4, 1, false, true,  "Moore 8-neighbour sum, same lane, mod p^n"],
+  sq:    [5, 1, false, false, "x² mod p^n"],
+  mul:   [6, 2, false, false, "a·b mod p^n"],
+  mulc:  [7, 1, true,  false, "a·c mod p^n"],
+  add:   [8, 2, false, false, "a + b mod p^n"],
+  addc:  [9, 1, true,  false, "a + c mod p^n"],
+  orc:   [10, 1, true, false, "a ∨ c (p = 2 only)"],
+  dadd:  [11, 2, false, false, "digit-wise addition mod p, no carries (XOR when p = 2)"],
+  shift: [12, 1, false, false, "a·p mod p^n (moves every digit up one place)"],
+  from2: [13, 1, false, false, "re-encode a 20-bit word: digit 0 = bit 0, digits 1.. = (x >> 1) mod p^(n−1)"],
+  to2:   [14, 1, false, false, "decode to a 20-bit word: bit 0 = digit 0 mod 2, bits 1.. = x div p"],
+  modj:  [15, 1, true,  false, "a mod p^c (pyramid level c)"],
+};
+
+class LcufaDiagnostic extends Error {
+  constructor(message, line) { super(line ? `line ${line}: ${message}` : message); this.line = line; }
+}
+const fail = (m, l) => { throw new LcufaDiagnostic(m, l); };
+const IDENT = /^[A-Za-z_][A-Za-z0-9_]{0,31}$/;
+// names that collide with JavaScript object machinery are not register names
+const RESERVED_NAMES = new Set(["__proto__", "constructor", "prototype", "undefined", "null", "hasOwnProperty", "toString", "valueOf"]);
+const isName = (h) => IDENT.test(h) && !RESERVED_NAMES.has(h);
+const isPrime = (p) => { if (p < 2) return false; for (let d = 2; d * d <= p; d++) if (p % d === 0) return false; return true; };
+
+function parse(text) {
+  if (typeof text !== "string") fail("source must be text");
+  if (text.length > MAX_SOURCE_CHARS) fail(`source is longer than ${MAX_SOURCE_CHARS} characters`);
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  let i = 0;
+  const next = () => { while (i < lines.length) { const raw = lines[i++]; const t = raw.trim(); if (t && !t.startsWith("#")) return [t, i]; } return [null, i]; };
+  let [t, ln] = next();
+  if (t !== LCUFA_LANGUAGE) fail(`first line must be ${LCUFA_LANGUAGE}`, ln);
+  [t, ln] = next(); const mm = /^module ([A-Za-z_][A-Za-z0-9_.-]*)$/.exec(t || ""); if (!mm) fail("expected: module <name>", ln);
+  [t, ln] = next(); const rm = /^ring p=([1-9][0-9]*) n=([1-9][0-9]*)$/.exec(t || ""); if (!rm) fail("expected: ring p=<prime> n=<digits> (decimal, no leading zeros, n ≥ 1)", ln);
+  if (rm[1].length > 7 || rm[2].length > 2) fail("p or n is too large; p^n must fit in 21 bits", ln);
+  const p = Number(rm[1]), n = Number(rm[2]);
+  if (n < 1) fail("n must be at least 1", ln);
+  if (p > 2 ** 21 || p ** n > 2 ** 21) fail(`p^n is larger than 2^21; the XPU word ring must fit in 21 bits`, ln);
+  if (!isPrime(p)) fail(`p=${p} is not prime`, ln);
+  if (p === 2 && n !== 20) fail("for p=2 the XPU ring is the Byte20 ring, n=20", ln);
+  [t, ln] = next(); if (t !== "frame lanes=8 height=128 width=128") fail("expected: frame lanes=8 height=128 width=128", ln);
+  [t, ln] = next(); if ((t || "").split("|").map((s) => s.trim()).join("|") !== COLUMNS.join("|")) fail(`expected column header: ${COLUMNS.join(" | ")}`, ln);
+  const rows = []; const ids = new Set(); let ended = false; const order = { init: 0, step: 1, final: 2 }; let last = 0;
+  for (;;) {
+    [t, ln] = next(); if (t === null) break;
+    if (t === "end") { ended = true; [t, ln] = next(); if (t !== null) fail("content after end", ln); break; }
+    const cells = t.split("|").map((s) => s.trim());
+    if (cells.length !== 6 || cells.some((c) => !c)) fail("a row needs six non-empty cells", ln);
+    const [phase, id, op, ins, out, arg] = cells;
+    if (!(phase in order)) fail(`phase must be init, step or final, not "${phase}"`, ln);
+    if (order[phase] < last) fail("phases must appear in the order init, step, final", ln);
+    last = order[phase];
+    if (!IDENT.test(id) || ids.has(id)) fail(`row id "${id}" is invalid or repeated`, ln); ids.add(id);
+    if (!(op in OPS)) fail(`unknown op "${op}"`, ln);
+    const [, nin, takesC] = OPS[op];
+    const inputs = ins === "-" ? [] : ins.split(",").map((s) => s.trim());
+    if (inputs.length !== nin) fail(`${op} takes ${nin} input${nin > 1 ? "s" : ""}`, ln);
+    for (const h of inputs) if (!isName(h)) fail(`bad or reserved input name "${h}"`, ln);
+    if (!isName(out) || out === "in") fail(`bad or reserved output name "${out}"`, ln);
+    if (inputs.includes(out)) fail(`output ${out} must differ from the inputs`, ln);
+    let c = 0;
+    if (takesC) { if (!/^[0-9]{1,10}$/.test(arg)) fail(`${op} needs a non-negative integer arg (at most 10 digits)`, ln); c = Number(arg); if (c > 0xffffffff) fail("arg too large", ln); }
+    else if (arg !== "-") fail(`${op} takes no arg; write -`, ln);
+    if (op === "orc" && p !== 2) fail("orc is a 2-adic operation; use p=2", ln);
+    if (op === "rot" && c > 7) fail("rot arg must be 0..7", ln);
+    if (op === "modj" && (c < 1 || c > n)) fail(`modj arg must be 1..${n}`, ln);
+    // constants act in the ring: reduce them so every backend sees the same in-range value
+    if (op === "addc" || op === "mulc" || op === "orc") c = c % p ** n;
+    rows.push({ phase, id, op, inputs, output: out, c, line: ln });
+  }
+  if (!ended) fail("missing end");
+  if (rows.length > MAX_ROWS) fail(`more than ${MAX_ROWS} rows`);
+  return { language: LCUFA_LANGUAGE, module: mm[1], p, n, M: p ** n, rows };
+}
+
+// Static admission: definitions before use, `out` written, slot budget.
+function compile(text) {
+  const prog = parse(text);
+  // Definitions before use. A step row may read a name written earlier in the same
+  // iteration, or a name that already has a value from init.
+  const defined = new Set(["in"]);
+  for (const ph of ["init", "step", "final"]) {
+    const known = new Set(defined);
+    for (const r of prog.rows.filter((x) => x.phase === ph)) {
+      for (const h of r.inputs) if (!known.has(h)) fail(`${h} is read before it is written${ph === "step" ? " (a step row can only read init values or rows above it)" : ""}`, r.line);
+      known.add(r.output);
+    }
+    known.forEach((k) => defined.add(k));
+  }
+  if (!defined.has("out")) fail("the program never writes out");
+  const names = ["in", ...[...defined].filter((x) => x !== "in")];
+  if (names.length > MAX_SLOTS) fail(`${names.length} registers; the XPU has ${MAX_SLOTS} frame slots`);
+  const slot = Object.assign(Object.create(null), Object.fromEntries(names.map((nm, k) => [nm, k])));
+  const code = new Uint32Array(prog.rows.length * 5);
+  prog.rows.forEach((r, k) => {
+    code.set([OPS[r.op][0], slot[r.output], slot[r.inputs[0]], r.inputs.length > 1 ? slot[r.inputs[1]] : 0, r.c], k * 5);
+  });
+  const count = (ph) => prog.rows.filter((r) => r.phase === ph).length;
+  return { ...prog, slot, code, ninit: count("init"), nstep: count("step"), nfinal: count("final"), outSlot: slot.out };
+}
+
+/* ---------------- reference interpreter (independent of the C engine) ---------------- */
+function referenceRun(compiled, input, steps, rule = { birth: 1 << 3, survive: 12 }) {
+  const { p, n, M } = compiled;
+  const regs = new Map([["in", Uint32Array.from(input)]]);
+  const mod = (x) => ((x % M) + M) % M;
+  const dadd = (a, b) => { let r = 0, pw = 1; for (let i = 0; i < n; i++) { r += ((a % p + b % p) % p) * pw; pw *= p; a = Math.floor(a / p); b = Math.floor(b / p); } return r; };
+  const runRow = (r) => {
+    const a = regs.get(r.inputs[0]), b = regs.get(r.inputs[1]), o = new Uint32Array(WORDS), c = r.c;
+    const nb = (y, x) => { const out = []; for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) if (dy || dx) out.push((((y + dy + HEIGHT) % HEIGHT) * WIDTH + ((x + dx + WIDTH) % WIDTH)) * LANES); return out; };
+    switch (r.op) {
+      case "copy": o.set(a); break;
+      case "add": for (let i = 0; i < WORDS; i++) o[i] = mod(a[i] + b[i]); break;
+      case "addc": for (let i = 0; i < WORDS; i++) o[i] = mod(a[i] + c); break;
+      case "orc": for (let i = 0; i < WORDS; i++) o[i] = mod((a[i] | c) >>> 0); break;
+      case "sq": for (let i = 0; i < WORDS; i++) o[i] = Number((BigInt(a[i]) * BigInt(a[i])) % BigInt(M)); break;
+      case "mul": for (let i = 0; i < WORDS; i++) o[i] = Number((BigInt(a[i]) * BigInt(b[i])) % BigInt(M)); break;
+      case "mulc": for (let i = 0; i < WORDS; i++) o[i] = Number((BigInt(a[i]) * BigInt(c)) % BigInt(M)); break;
+      case "shift": for (let i = 0; i < WORDS; i++) o[i] = mod(a[i] * p); break;
+      case "dadd": for (let i = 0; i < WORDS; i++) o[i] = p === 2 ? (a[i] ^ b[i]) >>> 0 : dadd(a[i], b[i]); break;
+      case "modj": { const m = p ** c; for (let i = 0; i < WORDS; i++) o[i] = a[i] % m; break; }
+      case "from2": for (let i = 0; i < WORDS; i++) o[i] = p === 2 ? mod(a[i]) : (a[i] & 1) + p * ((a[i] >>> 1) % (M / p)); break;
+      case "to2": for (let i = 0; i < WORDS; i++) o[i] = p === 2 ? a[i] : (((a[i] % p) & 1) | ((Math.floor(a[i] / p) << 1) & 0xfffff)) >>> 0; break;
+      case "rot": for (let cell = 0; cell < HEIGHT * WIDTH; cell++) for (let k = 0; k < LANES; k++) o[cell * LANES + k] = a[cell * LANES + ((k + c) & 7)]; break;
+      case "nsum": case "life":
+        for (let y = 0; y < HEIGHT; y++) for (let x = 0; x < WIDTH; x++) {
+          const ns = nb(y, x), base = (y * WIDTH + x) * LANES;
+          for (let k = 0; k < LANES; k++) {
+            if (r.op === "nsum") { let s = 0; for (const q of ns) s += a[q + k]; o[base + k] = mod(s); }
+            else { let live = 0; for (const q of ns) live += (a[q + k] % p) !== 0 ? 1 : 0; const alive = (a[base + k] % p) !== 0; o[base + k] = alive ? (rule.survive >> live) & 1 : (rule.birth >> live) & 1; }
+          }
+        }
+        break;
+    }
+    regs.set(r.output, o);
+  };
+  const ph = (name) => compiled.rows.filter((r) => r.phase === name);
+  ph("init").forEach(runRow);
+  for (let s = 0; s < steps; s++) ph("step").forEach(runRow);
+  ph("final").forEach(runRow);
+  return regs.get("out");
+}
+
+/* ---------------- WGSL kernel (one generic shader, one dispatch per row) ---------------- */
+const WGSL = /* wgsl */ `
+struct P { op: u32, c: u32, p: u32, n: u32, M: u32, birth: u32, survive: u32, pad: u32 };
+@group(0) @binding(0) var<uniform> pr: P;
+@group(0) @binding(1) var<storage, read> a: array<u32>;
+@group(0) @binding(2) var<storage, read> b: array<u32>;
+@group(0) @binding(3) var<storage, read_write> o: array<u32>;
+const W: u32 = 128u; const H: u32 = 128u; const L: u32 = 8u;
+fn modM(x: u32) -> u32 { if (pr.p == 2u) { return x & (pr.M - 1u); } return x % pr.M; }
+fn mulmod(x: u32, y: u32) -> u32 {
+  if (pr.p == 2u) { return (x * y) & (pr.M - 1u); }
+  var r = (x * (y >> 10u)) % pr.M; r = (r << 10u) % pr.M; return (r + (x * (y & 1023u)) % pr.M) % pr.M;
+}
+fn dadd(x0: u32, y0: u32) -> u32 {
+  if (pr.p == 2u) { return x0 ^ y0; }
+  var x = x0; var y = y0; var r = 0u; var pw = 1u;
+  for (var i = 0u; i < pr.n; i++) { r += ((x % pr.p + y % pr.p) % pr.p) * pw; pw *= pr.p; x /= pr.p; y /= pr.p; }
+  return r;
+}
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let cell = gid.x; if (cell >= W * H) { return; }
+  let y = cell / W; let x = cell % W; let base = cell * L;
+  let ym = (y + H - 1u) % H; let yp = (y + 1u) % H; let xm = (x + W - 1u) % W; let xp = (x + 1u) % W;
+  var nb = array<u32, 8>((ym*W+xm)*L, (ym*W+x)*L, (ym*W+xp)*L, (y*W+xm)*L, (y*W+xp)*L, (yp*W+xm)*L, (yp*W+x)*L, (yp*W+xp)*L);
+  for (var k = 0u; k < L; k++) {
+    let i = base + k; let av = a[i]; var r = 0u;
+    switch (pr.op) {
+      case 1u: { r = av; }
+      case 2u: { var live = 0u; for (var j = 0u; j < 8u; j++) { if (a[nb[j] + k] % pr.p != 0u) { live++; } }
+                 if (av % pr.p != 0u) { r = (pr.survive >> live) & 1u; } else { r = (pr.birth >> live) & 1u; } }
+      case 3u: { r = a[base + ((k + pr.c) & 7u)]; }
+      case 4u: { var s = 0u; for (var j = 0u; j < 8u; j++) { s += a[nb[j] + k]; } r = modM(s); }
+      case 5u: { r = mulmod(av, av); }
+      case 6u: { r = mulmod(av, b[i]); }
+      case 7u: { r = mulmod(av, pr.c % pr.M); }
+      case 8u: { r = modM(av + b[i]); }
+      case 9u: { r = modM(av + (pr.c % pr.M)); }
+      case 10u: { r = modM(av | (pr.c % pr.M)); }
+      case 11u: { r = dadd(av, b[i]); }
+      case 12u: { r = mulmod(av, pr.p % pr.M); }
+      case 13u: { if (pr.p == 2u) { r = modM(av); } else { r = (av & 1u) + pr.p * ((av >> 1u) % (pr.M / pr.p)); } }
+      case 14u: { if (pr.p == 2u) { r = av; } else { r = ((av % pr.p) & 1u) | (((av / pr.p) << 1u) & 0xFFFFFu); } }
+      case 15u: { var m = 1u; for (var t = 0u; t < min(pr.c, pr.n); t++) { m *= pr.p; } r = av % m; }
+      default: { r = 0u; }
+    }
+    o[i] = r;
+  }
+}`;
+
+/* ---------------- the two ByteFoundry stage programs ---------------- */
+const BF1_SOURCE = `LCUF-A/0.3
+module bytefoundry.bf1.plume2
+ring p=2 n=20
+frame lanes=8 height=128 width=128
+phase | id | op    | inputs | output | arg
+init  | i1 | from2 | in     | x      | -
+step  | s1 | life  | x      | lo     | -
+step  | s2 | rot   | x      | r      | 1
+step  | s3 | nsum  | r      | s      | -
+step  | s4 | sq    | x      | q      | -
+step  | s5 | orc   | q      | qc     | 5
+step  | s6 | add   | x,qc   | t      | -
+step  | s7 | dadd  | t,s    | phi    | -
+step  | s8 | shift | phi    | sp     | -
+step  | s9 | add   | lo,sp  | y      | -
+step  | s10| copy  | y      | x      | -
+final | f1 | to2   | x      | out    | -
+end
+`;
+const BF2_SOURCE = `LCUF-A/0.3
+module bytefoundry.bf2.plume5
+ring p=5 n=8
+frame lanes=8 height=128 width=128
+phase | id | op    | inputs | output | arg
+init  | i1 | from2 | in     | x      | -
+step  | s1 | life  | x      | lo     | -
+step  | s2 | rot   | x      | r      | 1
+step  | s3 | nsum  | r      | s      | -
+step  | s4 | sq    | x      | q      | -
+step  | s5 | mulc  | q      | q5     | 5
+step  | s6 | add   | x,q5   | t      | -
+step  | s7 | addc  | t      | t1     | 1
+step  | s8 | dadd  | t1,s   | phi    | -
+step  | s9 | shift | phi    | sp     | -
+step  | s10| add   | lo,sp  | y      | -
+step  | s11| copy  | y      | x      | -
+final | f1 | to2   | x      | out    | -
+end
+`;
+
+return { BF1_SOURCE, BF2_SOURCE, COLUMNS, HEIGHT, LANES, LCUFA_COMPILER_VERSION, LCUFA_LANGUAGE, LcufaDiagnostic, MAX_ROWS, MAX_SLOTS, MAX_SOURCE_CHARS, MAX_STEPS, OPS, WGSL, WIDTH, WORDS, compile, parse, referenceRun };
+})();
+const __mod_engines = (() => {
+const {  WORDS, WGSL, MAX_STEPS  } = __mod_lcufa;
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 RUSSELL PHILIP SMITHSON
+// ByteFoundry virtual XPU engines: one interface, three backends.
+//   wasm-1t : xpu.wasm on the calling thread
+//   wasm-mt : xpu-mt.wasm in N workers over one SharedArrayBuffer (needs cross-origin isolation)
+//   webgpu  : the LCUF-A WGSL kernel, one compute dispatch per row
+// Every engine exposes: name, label, threads, run(compiled, input, steps, rule) -> { out, ms }
+
+const now = () => (globalThis.performance ? performance.now() : Date.now());
+const DEFAULT_RULE = { birth: 1 << 3, survive: 12 };
+
+// Checks shared by every backend, so no engine runs a request another would refuse.
+function checkRequest(compiled, input, steps) {
+  if (!compiled || !(compiled.code instanceof Uint32Array)) throw new Error("not a compiled LCUF-A program");
+  if (!(input instanceof Uint32Array) || input.length !== WORDS) throw new Error(`input must be ${WORDS} u32 words`);
+  if (!Number.isInteger(steps) || steps < 1 || steps > MAX_STEPS) throw new Error(`steps must be a whole number from 1 to ${MAX_STEPS}`);
+  // Byte20 frames only: every backend then agrees (C/WGSL wrap at 2^32, the reference does not).
+  for (let i = 0; i < WORDS; i++) if (input[i] > 0xfffff) throw new Error(`input word ${i} has bits above bit 19; frames carry 20-bit words`);
+}
+// Run requests one at a time per engine (a second call waits for the first).
+function serial() { let tail = Promise.resolve(); return (fn) => { const r = tail.then(fn, fn); tail = r.catch(() => {}); return r; }; }
+function load(ex, mem, compiled, input, rule) {
+  if (!ex.configure(compiled.p, compiled.n, rule.birth, rule.survive)) throw new Error(`the XPU refused ring Z/${compiled.p}^${compiled.n}`);
+  new Uint32Array(mem.buffer, ex.prog_ptr(), compiled.code.length).set(compiled.code);
+  if (!ex.load_program(compiled.ninit, compiled.nstep, compiled.nfinal)) throw new Error("the XPU refused the program (instruction out of range)");
+  new Uint32Array(mem.buffer, ex.slot_ptr(0), WORDS).set(input);
+}
+const readOut = (ex, mem, compiled) => new Uint32Array(mem.buffer, ex.slot_ptr(compiled.outSlot), WORDS).slice();
+
+async function createWasm1T(bytes) {
+  const { instance } = await WebAssembly.instantiate(bytes, {});
+  const ex = instance.exports; const queue = serial();
+  return {
+    name: "wasm-1t", label: "Wasm · 1 thread", threads: 1,
+    run(compiled, input, steps, rule = DEFAULT_RULE) {
+      return queue(async () => {
+        checkRequest(compiled, input, steps);
+        load(ex, ex.memory, compiled, input, rule);
+        const t0 = now(); if (!ex.run(steps, 0, 1)) throw new Error("the XPU refused the run"); const ms = now() - t0;
+        return { out: readOut(ex, ex.memory, compiled), ms };
+      });
+    },
+  };
+}
+
+// Single-thread engine in its own worker, so long runs never block the page. cancel() ends the
+// run at once by replacing the worker. Messages carry plain data only.
+const WORKER1_SRC = `
+const port = (typeof self !== 'undefined' && typeof self.postMessage === 'function') ? self : require('worker_threads').parentPort;
+let ex = null;
+const on = (fn) => port.addEventListener ? port.addEventListener('message', (e) => fn(e.data)) : port.on('message', fn);
+on(async (m) => {
+  try {
+    if (m.type === 'init') { const inst = await WebAssembly.instantiate(m.module, {}); ex = (inst.instance || inst).exports; port.postMessage({ type: 'ready' }); return; }
+    const c = m.compiled, mem = () => ex.memory.buffer;
+    if (!ex.configure(c.p, c.n, m.rule.birth, m.rule.survive)) throw new Error('the XPU refused ring Z/' + c.p + '^' + c.n);
+    new Uint32Array(mem(), ex.prog_ptr(), c.code.length).set(c.code);
+    if (!ex.load_program(c.ninit, c.nstep, c.nfinal)) throw new Error('the XPU refused the program (instruction out of range)');
+    new Uint32Array(mem(), ex.slot_ptr(0), m.input.length).set(m.input);
+    const t0 = performance.now(); if (!ex.run(m.steps, 0, 1)) throw new Error('the XPU refused the run'); const ms = performance.now() - t0;
+    const out = new Uint32Array(mem(), ex.slot_ptr(c.outSlot), m.input.length).slice();
+    port.postMessage({ type: 'done', out, ms }, [out.buffer]);
+  } catch (e) { port.postMessage({ type: 'error', message: String(e && e.message || e) }); }
+});`;
+
+async function createWasm1TWorker(bytes, spawn) {
+  const module = await WebAssembly.compile(bytes); const queue = serial();
+  let w = null, pending = null;
+  const start = () => new Promise((resolve, reject) => {
+    const mine = spawn(WORKER1_SRC); w = mine;
+    mine.onMessage((m) => {
+      if (w !== mine) return;                       // a replaced worker's late messages (e.g. its exit) are ignored
+      if (m.type === "ready") resolve();
+      else if (pending) { const p = pending; pending = null; m.type === "done" ? p.resolve({ out: m.out, ms: m.ms }) : p.reject(new Error(m.message)); }
+      else if (m.type === "error") reject(new Error(m.message));
+    });
+    mine.post({ type: "init", module });
+  });
+  await start();
+  return {
+    name: "wasm-1t", label: "Wasm · 1 thread", threads: 1, broken: null,
+    run(compiled, input, steps, rule = DEFAULT_RULE) {
+      return queue(() => new Promise((resolve, reject) => {
+        checkRequest(compiled, input, steps);
+        pending = { resolve, reject };
+        const c = { p: compiled.p, n: compiled.n, code: compiled.code, ninit: compiled.ninit, nstep: compiled.nstep, nfinal: compiled.nfinal, outSlot: compiled.outSlot };
+        w.post({ type: "run", compiled: c, input, steps, rule });
+      }));
+    },
+    async cancel() { if (!pending) return; const p = pending; pending = null; w.terminate(); p.reject(new Error("stopped")); await start(); },
+  };
+}
+
+// Worker body. Works as a browser Worker (blob URL) and as a Node worker_threads eval worker.
+const WORKER_SRC = `
+const port = (typeof self !== 'undefined' && typeof self.postMessage === 'function') ? self : require('worker_threads').parentPort;
+let ex = null, tid = 0;
+const on = (fn) => port.addEventListener ? port.addEventListener('message', (e) => fn(e.data)) : port.on('message', fn);
+on(async (m) => {
+  try {
+    if (m.type === 'init') {
+      const inst = await WebAssembly.instantiate(m.module, { env: { memory: m.memory } });
+      ex = (inst.instance || inst).exports; tid = m.tid;
+      ex.__stack_pointer.value = ex.stack_top(tid);
+      port.postMessage({ type: 'ready', tid });
+    } else if (m.type === 'run') {
+      if (!ex.run(m.steps, tid, m.nt)) throw new Error('the XPU refused the run');
+      port.postMessage({ type: 'done', tid });
+    }
+  } catch (e) { port.postMessage({ type: 'error', tid, message: String(e && e.message || e) }); }
+});`;
+
+// spawn(src) returns { post(msg), onMessage(fn), offMessage(fn), terminate() }. A worker that dies,
+// exits or cannot read a message must deliver { type: "error", message } to its handlers.
+// A watchdog reads worker 0's progress counter in shared memory: a run stops only when no row has
+// completed for STALL_MS, so long legitimate runs are never cut off and a stuck one never hangs.
+const STALL_MS = 30000;
+async function createWasmMT(bytes, nthreads, spawn, stallMs = STALL_MS) {
+  if (!Number.isInteger(nthreads) || nthreads < 1 || nthreads > 64) throw new Error("threads must be 1..64");
+  const memory = new WebAssembly.Memory({ initial: 320, maximum: 320, shared: true });
+  const module = await WebAssembly.compile(bytes);
+  const main = await WebAssembly.instantiate(module, { env: { memory } });
+  const ex = main.exports; const queue = serial();
+  let workers = [], broken = null, abortWait = null;
+  const stopWorkers = () => { workers.forEach((w) => w.terminate()); workers = []; };
+  const kill = (why) => { broken = why; stopWorkers(); if (abortWait) abortWait(new Error(why)); };
+  // Resolves when every worker reports `type`; rejects on a worker error, on abort, or after `ms`.
+  const wait = (type, ms) => new Promise((resolve, reject) => {
+    let left = workers.length; const hs = [], ws = workers.slice();
+    const finish = (err) => { ws.forEach((w, i) => w.offMessage(hs[i])); clearTimeout(timer); abortWait = null; err ? reject(err) : resolve(); };
+    abortWait = finish;
+    const timer = ms ? setTimeout(() => kill(`no ${type} from the workers within ${ms} ms`), ms) : null;
+    ws.forEach((w, i) => { hs[i] = (m) => {
+      if (m.type === "error") kill(`worker ${m.tid ?? i} failed: ${m.message}`);
+      else if (m.type === type && --left === 0) finish();
+    }; w.onMessage(hs[i]); });
+  });
+  const start = async () => {
+    broken = null;
+    for (let t = 0; t < nthreads; t++) workers.push(spawn(WORKER_SRC));
+    const ready = wait("ready", 20000);
+    workers.forEach((w, t) => w.post({ type: "init", module, memory, tid: t }));
+    await ready;
+  };
+  await start();
+  return {
+    name: "wasm-mt", label: `Wasm · ${nthreads} threads`, threads: nthreads,
+    get broken() { return broken; },
+    run(compiled, input, steps, rule = DEFAULT_RULE) {
+      return queue(async () => {
+        if (broken) throw new Error("threaded engine stopped: " + broken);
+        checkRequest(compiled, input, steps);
+        load(ex, memory, compiled, input, rule);
+        ex.reset_sync();
+        const progress = new Int32Array(memory.buffer, ex.progress_ptr(), 1);
+        const t0 = now();
+        const done = wait("done", 0);
+        let last = -1, lastChange = now();
+        const dog = setInterval(() => {
+          const v = Atomics.load(progress, 0);
+          if (v !== last) { last = v; lastChange = now(); }
+          else if (now() - lastChange > stallMs) kill(`no progress for ${Math.round(stallMs / 1000)} s`);
+        }, Math.min(500, stallMs / 4));
+        workers.forEach((w) => w.post({ type: "run", steps, nt: nthreads }));
+        try { await done; } finally { clearInterval(dog); }
+        const ms = now() - t0;
+        return { out: readOut(ex, memory, compiled), ms };
+      });
+    },
+    // Stop the current run and bring up fresh workers (the engine stays usable).
+    async cancel() { if (!abortWait) return; kill("stopped"); await start(); },
+    terminate() { kill("terminated"); },
+  };
+}
+
+async function createWebGPU(gpu) {
+  const adapter = await gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) throw new Error("no WebGPU adapter");
+  const device = await adapter.requestDevice();
+  let lost = null; device.lost.then((info) => { lost = info.message || "device lost"; });
+  const shader = device.createShaderModule({ code: WGSL });
+  const info = await (shader.getCompilationInfo ? shader.getCompilationInfo() : Promise.resolve({ messages: [] }));
+  const errs = info.messages.filter((m) => m.type === "error");
+  if (errs.length) throw new Error("WGSL: " + errs.map((m) => `${m.lineNum}:${m.linePos} ${m.message}`).join("; "));
+  const pipeline = device.createComputePipeline({ layout: "auto", compute: { module: shader, entryPoint: "main" } });
+  const BYTES = WORDS * 4, UNI = 256;
+  let slots = []; const queue = serial();
+  const adapterName = adapter.info ? [adapter.info.vendor, adapter.info.architecture, adapter.info.description].filter(Boolean).join(" ") : "";
+  return {
+    name: "webgpu", label: `WebGPU${adapterName ? " · " + adapterName : ""}`, threads: null,
+    get broken() { return lost; },
+    run(compiled, input, steps, rule = DEFAULT_RULE) { return queue(() => runGpu(compiled, input, steps, rule)); },
+  };
+  async function runGpu(compiled, input, steps, rule) {
+    {
+      if (lost) throw new Error("WebGPU device lost: " + lost);
+      checkRequest(compiled, input, steps);
+      device.pushErrorScope("validation"); device.pushErrorScope("out-of-memory");
+      const nslot = Object.keys(compiled.slot).length;
+      while (slots.length < nslot) slots.push(device.createBuffer({ size: BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST }));
+      device.queue.writeBuffer(slots[0], 0, input);
+      const rows = compiled.code.length / 5;
+      const uni = device.createBuffer({ size: rows * UNI, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      const u = new Uint32Array(rows * UNI / 4);
+      const groups = [];
+      for (let r = 0; r < rows; r++) {
+        const [op, o, a, b, c] = compiled.code.subarray(r * 5, r * 5 + 5);
+        u.set([op, c, compiled.p, compiled.n, compiled.M, rule.birth, rule.survive, 0], r * UNI / 4);
+        groups.push(device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
+          { binding: 0, resource: { buffer: uni, offset: r * UNI, size: 32 } },
+          { binding: 1, resource: { buffer: slots[a] } },
+          { binding: 2, resource: { buffer: slots[b === o ? a : b] } },
+          { binding: 3, resource: { buffer: slots[o] } },
+        ] }));
+      }
+      device.queue.writeBuffer(uni, 0, u);
+      const read = device.createBuffer({ size: BYTES, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+      const t0 = now();
+      const BATCH = 64; // steps per command buffer
+      const encodeRows = (enc, from, count) => {
+        for (let r = from; r < from + count; r++) {
+          const pass = enc.beginComputePass(); pass.setPipeline(pipeline); pass.setBindGroup(0, groups[r]);
+          pass.dispatchWorkgroups(Math.ceil(16384 / 64)); pass.end();
+        }
+      };
+      let enc = device.createCommandEncoder();
+      encodeRows(enc, 0, compiled.ninit);
+      for (let s = 0; s < steps; s++) {
+        encodeRows(enc, compiled.ninit, compiled.nstep);
+        if ((s + 1) % BATCH === 0) { device.queue.submit([enc.finish()]); enc = device.createCommandEncoder(); }
+      }
+      encodeRows(enc, compiled.ninit + compiled.nstep, compiled.nfinal);
+      enc.copyBufferToBuffer(slots[compiled.outSlot], 0, read, 0, BYTES);
+      device.queue.submit([enc.finish()]);
+      const oom = await device.popErrorScope(), invalid = await device.popErrorScope();
+      if (oom || invalid) { read.destroy(); uni.destroy(); throw new Error("WebGPU: " + (oom || invalid).message); }
+      // a GPU queue cannot be observed mid-run, so read-back has a generous limit; past it the device is treated as lost
+      const limit = 120000 + steps * (compiled.code.length / 5) * 5;
+      let timer; const late = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error(`no result within ${Math.round(limit / 1000)} s`)), limit); });
+      try { await Promise.race([read.mapAsync(GPUMapMode.READ), late]); }
+      catch (e) { if (/no result/.test(e.message)) lost = e.message; read.destroy(); uni.destroy(); throw new Error("WebGPU read-back failed: " + e.message); }
+      finally { clearTimeout(timer); }
+      const ms = now() - t0;
+      const out = new Uint32Array(read.getMappedRange()).slice();
+      read.unmap(); read.destroy(); uni.destroy();
+      return { out, ms };
+    }
+  }
+}
+
+return { WORKER1_SRC, WORKER_SRC, createWasm1T, createWasm1TWorker, createWasmMT, createWebGPU };
+})();
+const __mod_ssd = (() => {
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 RUSSELL PHILIP SMITHSON
+//
+// SSD-RAM-XPU storage runtime for the Plume console.
+//
+// The drive is a directory of files in the browser's Origin Private File System (OPFS), which
+// lives on the machine's own disk. It is organised after the three namespaces of the operator's
+// note "SSD-RAM-XPU" (ns1 : ns2 : ns3+reserve = 1 : 6 : 1):
+//
+//   ns1  ns1.dat          byte-addressable SSD-RAM tier, served by the RAM controller worker
+//                         (4 KiB page cache + double-buffered 64-byte cacheline write log)
+//   ns2  chNN.dat         the frame stack, striped over N channel files, two slots per frame
+//                         (out-of-place writes: generation g lives in slot g mod 2)
+//   ns3  chNN.rec         one 64-byte record per frame (generation, engine, SHA-256 digest),
+//                         written by the near-storage side; the rest of ns3 is left unallocated
+//                         as reserve
+//
+// Every channel file is owned by one channel worker. Each channel worker also holds its own
+// instance of the XPU (xpu.wasm), so a frame can be advanced without leaving the storage worker:
+// the in-storage path. The host path reads frames out, runs them on a host engine (Wasm threads
+// or WebGPU) and writes them back. Both paths write the same records, so the stack's root digest
+// does not depend on which path, engine or channel count produced it.
+
+const SSD_FORMAT = "PLUME-SSD/1.0";
+const SSD_DIR = "plume-ssd-ram-xpu";
+const FRAME_WORDS = 131072, FRAME_BYTES = FRAME_WORDS * 4, REC_BYTES = 64, PAGE = 4096, LINE = 64;
+const REC_MAGIC = 0x31525350; // "PSR1"
+const ENGINE_CODES = { seed: 0, "storage-wasm-1t": 1, "wasm-1t": 2, "wasm-mt": 3, webgpu: 4 };
+const ENGINE_NAMES = ["seed (format)", "in-storage Wasm", "host Wasm · 1 thread", "host Wasm · threads", "host WebGPU"];
+const MAX_CHANNELS = 16, MAX_FRAMES = 0x7fffffff;
+
+// ---------- shared pure functions (also injected verbatim into the workers) ----------
+function frameSeed(seed, f) {
+  let z = (seed + Math.imul(f + 1, 0x9e3779b9)) >>> 0;
+  z = Math.imul(z ^ (z >>> 16), 0x85ebca6b) >>> 0;
+  z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35) >>> 0;
+  return (z ^ (z >>> 16)) >>> 0;
+}
+// Generation 0 of a frame: 20-bit words, digit 0 alive with probability dens %.
+function seedField(seed, dens, out) {
+  let s = (seed >>> 0) ^ 0x9e3779b9; if (s === 0) s = 1;
+  const r = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; };
+  const f = out || new Uint32Array(131072);
+  for (let i = 0; i < f.length; i++) { let v = r() & 0xffffe; if (r() % 100 < dens) v |= 1; f[i] = v; }
+  return f;
+}
+const FRAME_PREFIX = "PLUME-SSD-FRAME/1.0\u0000";
+// digest = SHA-256(prefix ‖ u32le frame ‖ u32le generation ‖ SHA-256(frame bytes))
+async function frameDigest(f, gen, u8) {
+  const inner = new Uint8Array(await crypto.subtle.digest("SHA-256", u8));
+  const pre = new TextEncoder().encode(FRAME_PREFIX);
+  const msg = new Uint8Array(pre.length + 8 + 32);
+  msg.set(pre, 0); const dv = new DataView(msg.buffer);
+  dv.setUint32(pre.length, f >>> 0, true); dv.setUint32(pre.length + 4, gen >>> 0, true); msg.set(inner, pre.length + 8);
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", msg));
+}
+// popcount of digit 0 over the 8 lanes, one byte per cell (0..8): the frame scope image
+function thumbOf(words) {
+  const t = new Uint8Array(16384);
+  for (let c = 0; c < 16384; c++) { let n = 0; const b = c * 8; for (let k = 0; k < 8; k++) n += words[b + k] & 1; t[c] = n; }
+  return t;
+}
+const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, "0")).join("");
+
+// root = SHA-256("PLUME-SSD-STACK/1.0\0" ‖ u32le F ‖ u32le gen ‖ u32le s1 ‖ u32le s2 ‖ digest_0 ‖ … ‖ digest_F-1)
+async function stackRoot(F, gen, s1, s2, digests) {
+  const pre = new TextEncoder().encode("PLUME-SSD-STACK/1.0\u0000");
+  const msg = new Uint8Array(pre.length + 16 + digests.length);
+  msg.set(pre, 0); const dv = new DataView(msg.buffer);
+  [F, gen, s1, s2].forEach((v, i) => dv.setUint32(pre.length + 4 * i, v >>> 0, true));
+  msg.set(digests, pre.length + 16);
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", msg)));
+}
+const T20 = (x) => (x + ((x * x) % 1048576 | 5)) % 1048576; // Klimov–Shamir on Z/2^20
+
+// ---------- worker plumbing shared by both worker kinds ----------
+const PLUMBING = `
+const port = (typeof self !== 'undefined' && typeof self.postMessage === 'function') ? self : require('worker_threads').parentPort;
+const on = (fn) => port.addEventListener ? port.addEventListener('message', (e) => fn(e.data)) : port.on('message', fn);
+const now = () => performance.now();
+let chain = Promise.resolve();
+// messages are handled strictly one after another, even across awaits
+on((m) => { chain = chain.then(() => handle(m)).catch((e) => port.postMessage({ type: 'error', id: m && m.id, message: String(e && e.message || e) })); });
+async function openFile(loc, name) {
+  if (loc.node) {
+    const fs = require('fs'), path = require('path'); const p = path.join(loc.node, name);
+    const fd = fs.openSync(p, fs.existsSync(p) ? 'r+' : 'w+');
+    return { read: (u8, at) => fs.readSync(fd, u8, 0, u8.byteLength, at), write: (u8, at) => fs.writeSync(fd, u8, 0, u8.byteLength, at),
+      size: () => fs.fstatSync(fd).size, truncate: (n) => fs.ftruncateSync(fd, n), flush: () => fs.fsyncSync(fd), close: () => fs.closeSync(fd) };
+  }
+  let dir = await navigator.storage.getDirectory(); dir = await dir.getDirectoryHandle(loc.dir, { create: true });
+  const fh = await dir.getFileHandle(name, { create: true }); const h = await fh.createSyncAccessHandle();
+  return { read: (u8, at) => h.read(u8, { at }), write: (u8, at) => h.write(u8, { at }), size: () => h.getSize(),
+    truncate: (n) => h.truncate(n), flush: () => h.flush(), close: () => h.close() };
+}
+function readFull(file, u8, at) { let got = 0; while (got < u8.byteLength) { const n = file.read(u8.subarray(got), at + got); if (!n) break; got += n; }
+  if (got < u8.byteLength) u8.fill(0, got); return got; }
+function writeFull(file, u8, at) { let put = 0; while (put < u8.byteLength) { const n = file.write(u8.subarray(put), at + put); if (!n) throw new Error('the disk accepted no bytes at offset ' + (at + put) + ' (is the storage quota full?)'); put += n; } }
+`;
+
+const CHANNEL_SRC = `${PLUMBING}
+const WORDS = ${FRAME_WORDS}, FB = ${FRAME_BYTES}, RB = ${REC_BYTES}, MAGIC = ${REC_MAGIC};
+${frameSeed.toString()}
+${seedField.toString()}
+const FRAME_PREFIX = ${JSON.stringify(FRAME_PREFIX)};
+${frameDigest.toString()}
+${thumbOf.toString()}
+let st = null;
+const eq32 = (a, b) => { for (let i = 0; i < 32; i++) if (a[i] !== b[i]) return false; return true; };
+function readRec(j) {
+  const r = new Uint8Array(RB); readFull(st.rec, r, j * RB); const dv = new DataView(r.buffer);
+  if (dv.getUint32(0, true) !== MAGIC) throw new Error('frame ' + (j * st.N + st.c) + ' has no record (the drive is not fully formatted)');
+  const f = dv.getUint32(8, true); if (f !== j * st.N + st.c) throw new Error('record ' + j + ' of channel ' + st.c + ' names frame ' + f);
+  return { gen: dv.getUint32(4, true), eng: r[12], digest: r.slice(16, 48) };
+}
+function writeRec(j, gen, eng, digest) {
+  const r = new Uint8Array(RB), dv = new DataView(r.buffer);
+  dv.setUint32(0, MAGIC, true); dv.setUint32(4, gen, true); dv.setUint32(8, j * st.N + st.c, true); r[12] = eng; r.set(digest, 16);
+  writeFull(st.rec, r, j * RB);
+}
+const slotAt = (j, gen) => (2 * j + (gen & 1)) * FB;
+// read the frame of record j into words and check it against its record: every read is verified
+async function readChecked(j, words) {
+  const rec = readRec(j), u8 = new Uint8Array(words.buffer, words.byteOffset, FB);
+  const t0 = now(); readFull(st.dat, u8, slotAt(j, rec.gen)); const t1 = now();
+  const d = await frameDigest(j * st.N + st.c, rec.gen, u8); const t2 = now();
+  if (!eq32(d, rec.digest)) throw new Error('frame ' + (j * st.N + st.c) + ' (generation ' + rec.gen + ') does not match its stored digest');
+  return { rec, read: t1 - t0, check: t2 - t1 };
+}
+function xpuRun(prog, input, steps) {
+  const ex = st.ex, mem = () => ex.memory.buffer;
+  if (!ex.configure(prog.p, prog.n, st.rule.birth, st.rule.survive)) throw new Error('the XPU refused ring Z/' + prog.p + '^' + prog.n);
+  new Uint32Array(mem(), ex.prog_ptr(), prog.code.length).set(prog.code);
+  if (!ex.load_program(prog.ninit, prog.nstep, prog.nfinal)) throw new Error('the XPU refused the program');
+  new Uint32Array(mem(), ex.slot_ptr(0), WORDS).set(input);
+  if (!ex.run(steps, 0, 1)) throw new Error('the XPU refused the run');
+  return new Uint32Array(mem(), ex.slot_ptr(prog.outSlot), WORDS);
+}
+async function handle(m) {
+  const reply = (o, tr) => port.postMessage({ id: m.id, type: 'done', ...o }, tr || []);
+  switch (m.type) {
+    case 'init': {
+      const inst = await WebAssembly.instantiate(m.module, {});
+      const c = m.c, N = m.N, F = m.F, J = F > c ? Math.floor((F - 1 - c) / N) + 1 : 0;
+      st = { c, N, F, J, seed: m.seed, dens: m.dens, s1: m.s1, s2: m.s2, rule: m.rule, progs: m.progs, ex: (inst.instance || inst).exports, loc: m.loc,
+        dat: await openFile(m.loc, 'ch' + String(c).padStart(2, '0') + '.dat'), rec: await openFile(m.loc, 'ch' + String(c).padStart(2, '0') + '.rec'),
+        words: new Uint32Array(WORDS), since: 0 };
+      return reply({ J });
+    }
+    case 'format': {
+      const t0 = now();
+      if (m.j0 === 0 && !m.resume) { st.rec.truncate(st.J * RB); st.dat.truncate(st.J * 2 * FB); }
+      const u8 = new Uint8Array(st.words.buffer); let n = 0;
+      for (let j = m.j0; j < m.j1; j++) {
+        const f = j * st.N + st.c;
+        if (m.resume) { let have = false; try { have = readRec(j).gen === 0; } catch { have = false; } if (have) { if (++n % 8 === 0) port.postMessage({ id: m.id, type: 'progress', n: 8 }); continue; } }
+        seedField(frameSeed(st.seed, f), st.dens, st.words);
+        writeFull(st.dat, u8, slotAt(j, 0)); writeRec(j, 0, 0, await frameDigest(f, 0, u8));
+        if (++n % 8 === 0) port.postMessage({ id: m.id, type: 'progress', n: 8 });
+      }
+      if (n % 8) port.postMessage({ id: m.id, type: 'progress', n: n % 8 });
+      st.dat.flush(); st.rec.flush();
+      return reply({ ms: now() - t0 });
+    }
+    case 'compute': { // the in-storage path: the frame never leaves this worker
+      const w = st.words; const r = await readChecked(m.j, w); const g = r.rec.gen;
+      if (g !== m.gen) throw new Error('frame ' + (m.j * st.N + st.c) + ' is at generation ' + g + ', expected ' + m.gen);
+      const t0 = now(); const o1 = xpuRun(st.progs[0], w, st.s1); w.set(o1); const o2 = xpuRun(st.progs[1], w, st.s2); w.set(o2); const t1 = now();
+      const u8 = new Uint8Array(w.buffer); writeFull(st.dat, u8, slotAt(m.j, g + 1)); const t2 = now();
+      const d = await frameDigest(m.j * st.N + st.c, g + 1, u8); writeRec(m.j, g + 1, 1, d); const t3 = now();
+      if (++st.since % 16 === 0) { st.dat.flush(); st.rec.flush(); }
+      const th = m.thumb ? thumbOf(w) : null;
+      return reply({ f: m.j * st.N + st.c, gen: g + 1, digest: d, ms: { read: r.read, check: r.check, xpu: t1 - t0, write: t2 - t1, hash: t3 - t2 }, thumb: th }, th ? [th.buffer] : []);
+    }
+    case 'read': { // the host path: hand the verified frame out
+      const w = new Uint32Array(WORDS); const r = await readChecked(m.j, w);
+      if (r.rec.gen !== m.gen) throw new Error('frame ' + (m.j * st.N + st.c) + ' is at generation ' + r.rec.gen + ', expected ' + m.gen);
+      return reply({ f: m.j * st.N + st.c, gen: r.rec.gen, buf: w, ms: { read: r.read, check: r.check } }, [w.buffer]);
+    }
+    case 'write': {
+      const rec = readRec(m.j), w = m.buf;
+      if (!(w instanceof Uint32Array) || w.length !== WORDS) throw new Error('a frame is ' + WORDS + ' words');
+      if (m.gen !== rec.gen + 1) throw new Error('frame ' + (m.j * st.N + st.c) + ' write of generation ' + m.gen + ' onto generation ' + rec.gen);
+      for (let i = 0; i < WORDS; i++) if (w[i] > 0xfffff) throw new Error('word ' + i + ' of frame ' + (m.j * st.N + st.c) + ' has bits above bit 19');
+      const u8 = new Uint8Array(w.buffer, w.byteOffset, FB); const t0 = now(); writeFull(st.dat, u8, slotAt(m.j, m.gen)); const t1 = now();
+      const d = await frameDigest(m.j * st.N + st.c, m.gen, u8); writeRec(m.j, m.gen, m.eng, d); const t2 = now();
+      if (++st.since % 16 === 0) { st.dat.flush(); st.rec.flush(); }
+      return reply({ f: m.j * st.N + st.c, gen: m.gen, digest: d, ms: { write: t1 - t0, hash: t2 - t1 } });
+    }
+    case 'scan': {
+      const all = new Uint8Array(st.J * RB); readFull(st.rec, all, 0); const dv = new DataView(all.buffer);
+      const gens = new Uint32Array(st.J), engs = new Uint8Array(st.J), digs = new Uint8Array(st.J * 32); let bad = 0;
+      for (let j = 0; j < st.J; j++) {
+        if (dv.getUint32(j * RB, true) !== MAGIC || dv.getUint32(j * RB + 8, true) !== j * st.N + st.c) { bad++; gens[j] = 0xffffffff; continue; }
+        gens[j] = dv.getUint32(j * RB + 4, true); engs[j] = all[j * RB + 12]; digs.set(all.subarray(j * RB + 16, j * RB + 48), j * 32);
+      }
+      return reply({ gens, engs, digs, bad }, [gens.buffer, engs.buffer, digs.buffer]);
+    }
+    case 'putText': { const fh = await openFile(st.loc, m.name); const b = new TextEncoder().encode(m.text); fh.truncate(0); writeFull(fh, b, 0); fh.flush(); fh.close(); return reply({}); }
+    case 'flush': st.dat.flush(); st.rec.flush(); return reply({});
+    case 'close': if (st) { st.dat.flush(); st.rec.flush(); st.dat.close(); st.rec.close(); st = null; } return reply({});
+    default: throw new Error('unknown request ' + m.type);
+  }
+}
+`;
+
+// ---------- the RAM controller: ns1 as byte-addressable memory ----------
+// CXL-style mode (after SkyByte): a 4 KiB page data cache with clock eviction, and a double-buffered
+// 64-byte cacheline write log with a two-level index (page → line → log slot). Stores append to the
+// log and never read-modify-write a flash page; compaction coalesces the logged lines page by page.
+// BAR-style mode: no cache, every load and store goes to the file at its exact address.
+// The workload is a "plume" of point updates: load a 20-bit word, apply the BF1 T-function
+// x ← x + (x² ∨ 5) mod 2^20, store it. Every load is checked against a shadow copy of what was
+// stored, and after the run every touched word is read back from the file, bypassing the cache.
+const RAM_SRC = `${PLUMBING}
+const PAGE = ${PAGE}, LINE = ${LINE};
+const T20 = ${T20.toString()};
+let st = null;
+async function handle(m) {
+  const reply = (o) => port.postMessage({ id: m.id, type: 'done', ...o });
+  switch (m.type) {
+    case 'init': st = { file: await openFile(m.loc, 'ns1.dat'), bytes: m.bytes }; if (st.file.size() !== m.bytes) st.file.truncate(m.bytes); return reply({});
+    case 'workload': return reply(await workload(m));
+    case 'bench': return reply(bench(m));
+    case 'close': if (st) { st.file.flush(); st.file.close(); st = null; } return reply({});
+    default: throw new Error('unknown request ' + m.type);
+  }
+}
+function rng32(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; }; }
+// latency of the medium as this browser sees it, from aggregate timings (the clock may be coarse)
+function bench(m) {
+  const f = st.file, pages = Math.floor(st.bytes / PAGE), r = rng32(m.seed || 99), n = m.n || 2048;
+  const pg = new Uint8Array(PAGE), ln = new Uint8Array(LINE);
+  let t0 = now(); for (let i = 0; i < n; i++) readFull(f, pg, (r() % pages) * PAGE); const p4k = (now() - t0) / n;
+  t0 = now(); for (let i = 0; i < n; i++) readFull(f, ln, (r() % pages) * PAGE + (r() % 64) * LINE); const p64 = (now() - t0) / n;
+  return { page4kUs: p4k * 1000, line64Us: p64 * 1000, n };
+}
+async function workload(m) {
+  const f = st.file, W = Math.floor(st.bytes / 4), r = rng32(m.seed), inv = 1 / m.alpha, cxl = m.mode === 'cxl';
+  // TRIM: every run starts from a zeroed namespace, so the shadow copy starts at zero too
+  f.truncate(0); f.truncate(st.bytes);
+  const s = { ops: 0, loads: 0, stores: 0, logHits: 0, cacheHits: 0, misses: 0, pagesRead: 0, pagesWritten: 0, devReads: 0, devWrites: 0,
+    compactions: 0, compactMs: 0, readErrors: 0, verified: 0, verifyErrors: 0, loopMs: 0, verifyMs: 0 };
+  const shadow = new Map();
+  // ---- CXL-style structures ----
+  const CP = m.cachePages, cbuf = new Uint8Array(CP * PAGE), cdv = new DataView(cbuf.buffer), ckey = new Float64Array(CP).fill(-1), cref = new Uint8Array(CP);
+  const cmap = new Map(); let hand = 0;
+  const mkLog = () => ({ data: new Uint8Array(m.logLines * LINE), n: 0, idx: new Map() });
+  let act = mkLog(), frz = mkLog();
+  const pg = new Uint8Array(PAGE);
+  const logFind = (L, lpa, off) => { const l2 = L.idx.get(lpa); return l2 === undefined ? undefined : l2.get(off); };
+  function cacheFill(lpa) { // flash → data cache, then lay the logged lines over it
+    while (cref[hand]) { cref[hand] = 0; hand = (hand + 1) % CP; }
+    const slot = hand; hand = (hand + 1) % CP;
+    if (ckey[slot] >= 0) cmap.delete(ckey[slot]);
+    readFull(f, cbuf.subarray(slot * PAGE, slot * PAGE + PAGE), lpa * PAGE); s.pagesRead++;
+    for (const L of [frz, act]) { const l2 = L.idx.get(lpa); if (l2) for (const [off, ls] of l2) cbuf.set(L.data.subarray(ls * LINE, ls * LINE + LINE), slot * PAGE + off * LINE); }
+    ckey[slot] = lpa; cref[slot] = 1; cmap.set(lpa, slot); return slot;
+  }
+  function compact(L) { // write every page with logged lines once, whatever the number of lines
+    if (!L.n) return; const t0 = now();
+    for (const [lpa, l2] of L.idx) {
+      const slot = cmap.get(lpa);
+      if (slot !== undefined) pg.set(cbuf.subarray(slot * PAGE, slot * PAGE + PAGE));
+      else { readFull(f, pg, lpa * PAGE); s.pagesRead++; for (const [off, ls] of l2) pg.set(L.data.subarray(ls * LINE, ls * LINE + LINE), off * LINE); }
+      writeFull(f, pg, lpa * PAGE); s.pagesWritten++;
+    }
+    L.idx.clear(); L.n = 0; s.compactions++; s.compactMs += now() - t0;
+  }
+  function load(addr) {
+    const lpa = Math.floor(addr / PAGE), inpg = addr - lpa * PAGE, off = inpg >> 6, w = inpg & 63; let ls;
+    if ((ls = logFind(act, lpa, off)) !== undefined) { s.logHits++; return new DataView(act.data.buffer).getUint32(ls * LINE + w, true); }
+    if ((ls = logFind(frz, lpa, off)) !== undefined) { s.logHits++; return new DataView(frz.data.buffer).getUint32(ls * LINE + w, true); }
+    let slot = cmap.get(lpa);
+    if (slot !== undefined) { s.cacheHits++; cref[slot] = 1; } else { s.misses++; slot = cacheFill(lpa); }
+    return cdv.getUint32(slot * PAGE + inpg, true);
+  }
+  function store(addr, v) {
+    const lpa = Math.floor(addr / PAGE), inpg = addr - lpa * PAGE, off = inpg >> 6, w = inpg & 63;
+    let ls = logFind(act, lpa, off);
+    if (ls === undefined) {
+      if (act.n === m.logLines) { compact(frz); const t = frz; frz = act; act = t; } // swap halves; the full half waits for the next swap
+      ls = act.n++; let l2 = act.idx.get(lpa); if (!l2) act.idx.set(lpa, l2 = new Map()); l2.set(off, ls);
+      // the CPU stores whole cachelines: take the line's current bytes (the preceding load cached the page)
+      const fl = logFind(frz, lpa, off), slot = cmap.get(lpa);
+      if (fl !== undefined) act.data.set(frz.data.subarray(fl * LINE, fl * LINE + LINE), ls * LINE);
+      else { const sl = slot !== undefined ? slot : cacheFill(lpa); act.data.set(cbuf.subarray(sl * PAGE + off * LINE, sl * PAGE + off * LINE + LINE), ls * LINE); }
+    }
+    new DataView(act.data.buffer).setUint32(ls * LINE + w, v, true);
+    const slot = cmap.get(lpa); if (slot !== undefined) cdv.setUint32(slot * PAGE + inpg, v, true);
+  }
+  // ---- BAR-style: uncached, straight to the file ----
+  const w4 = new Uint8Array(4), w4v = new DataView(w4.buffer);
+  const loadBar = (addr) => { readFull(f, w4, addr); s.devReads++; return w4v.getUint32(0, true); };
+  const storeBar = (addr, v) => { w4v.setUint32(0, v, true); writeFull(f, w4, addr); s.devWrites++; };
+  const L = cxl ? load : loadBar, S = cxl ? store : storeBar;
+  const t0 = now(); let lastTick = t0;
+  for (let i = 0; i < m.ops; i++) {
+    const u = (r() + 0.5) / 4294967296, widx = Math.min(W - 1, Math.floor(W * Math.pow(u, inv))), addr = widx * 4;
+    const v = L(addr); s.loads++; const want = shadow.get(widx) || 0; if (v !== want) s.readErrors++;
+    if (r() % 100 < m.storePct) { const nv = T20(v); S(addr, nv); shadow.set(widx, nv); s.stores++; }
+    s.ops++;
+    if ((i & 4095) === 4095 && now() - lastTick > 200) { lastTick = now(); port.postMessage({ id: m.id, type: 'progress', ops: s.ops }); }
+  }
+  s.loopMs = now() - t0 - s.compactMs;
+  // persist: drain both halves of the log, then make the file durable
+  const tp = now(); compact(frz); compact(act); f.flush(); s.persistMs = now() - tp;
+  // read back every touched word from the file itself
+  const tv = now();
+  for (const [widx, want] of shadow) { readFull(f, w4, widx * 4); s.verified++; if (w4v.getUint32(0, true) !== want) s.verifyErrors++; }
+  s.verifyMs = now() - tv; s.touched = shadow.size; s.mode = m.mode;
+  return s;
+}
+`;
+
+// ---------- main-thread side ----------
+// A tiny request/response layer over a spawned worker ({ post, onMessage, terminate }).
+function rpc(w) {
+  let next = 1; const pending = new Map();
+  w.onMessage((m) => {
+    if (m.type === "progress") { const p = pending.get(m.id); if (p && p.onProgress) p.onProgress(m); return; }
+    if (m.id === undefined || m.id === null) { const err = new Error(m.message || "worker failed"); for (const p of pending.values()) p.reject(err); pending.clear(); return; }
+    const p = pending.get(m.id); if (!p) return; pending.delete(m.id);
+    m.type === "error" ? p.reject(new Error(m.message)) : p.resolve(m);
+  });
+  return {
+    call(msg, transfer, onProgress) { const id = next++; return new Promise((resolve, reject) => { pending.set(id, { resolve, reject, onProgress }); w.post({ ...msg, id }, transfer); }); },
+    terminate() { for (const p of pending.values()) p.reject(new Error("stopped")); pending.clear(); w.terminate(); },
+    get busy() { return pending.size; },
+  };
+}
+
+function planCapacity(bytes) {
+  // ns1 : ns2 : ns3+reserve = 1 : 6 : 1, ns1 in whole MiB, ns2 in whole frames (2 slots + record each)
+  const unit = 2 * FRAME_BYTES + REC_BYTES;
+  const ns1 = Math.max(16 * 1048576, Math.floor(bytes / 8 / 1048576) * 1048576);
+  const F = Math.max(1, Math.min(MAX_FRAMES, Math.floor((bytes * 6 / 8) / unit)));
+  const used = ns1 + F * unit;
+  return { capacity: bytes, ns1, F, ns2: F * 2 * FRAME_BYTES, ns3: F * REC_BYTES, reserve: Math.max(0, bytes - used), used };
+}
+
+// env: { spawn(src), loc, readSuper(), eraseAll() }  (writeSuper goes through channel 0)
+async function openDrive(env, wasmModule, progs, rule, sup) {
+  if (!sup || sup.format !== SSD_FORMAT) throw new Error("no Plume SSD drive here");
+  const N = sup.channels, chans = [];
+  try {
+    for (let c = 0; c < N; c++) {
+      const r = rpc(env.spawn(CHANNEL_SRC)); chans.push(r);
+      const ans = await r.call({ type: "init", module: wasmModule, loc: env.loc, c, N, F: sup.frames, seed: sup.seed, dens: sup.density,
+        s1: sup.steps[0], s2: sup.steps[1], rule, progs: progs.map(plainProg) });
+      r.J = ans.J;
+    }
+    await Promise.all(chans.map((r) => r.call({ type: "flush" })));
+  } catch (e) { chans.forEach((r) => r.terminate()); throw e; }
+  return new Drive(env, sup, chans, progs, rule, wasmModule);
+}
+const plainProg = (c) => ({ p: c.p, n: c.n, M: c.M, code: c.code, ninit: c.ninit, nstep: c.nstep, nfinal: c.nfinal, outSlot: c.outSlot });
+
+async function formatDrive(env, wasmModule, progs, rule, params, onProgress) {
+  const { capacity, channels, seed, density, steps, consoleVersion } = params;
+  if (!Number.isInteger(channels) || channels < 1 || channels > MAX_CHANNELS) throw new Error(`channels must be 1..${MAX_CHANNELS}`);
+  if (!Array.isArray(steps) || steps.some((s) => !Number.isInteger(s) || s < 1 || s > 1000)) throw new Error("steps must be whole numbers from 1 to 1000");
+  if (!Number.isInteger(density) || density < 0 || density > 100) throw new Error("density must be 0..100");
+  const plan = planCapacity(capacity);
+  const sup = { format: SSD_FORMAT, console: consoleVersion, created: new Date().toISOString(), state: "formatting",
+    frames: plan.F, channels, seed: seed >>> 0, density, steps, frame_bytes: FRAME_BYTES, ns1_bytes: plan.ns1, capacity_bytes: capacity, roots: {}, paths: {} };
+  await env.eraseAll();
+  const drive = await openDrive(env, wasmModule, progs, rule, sup);
+  return fillFrames(drive, false, params.signal, onProgress);
+}
+// Finish a format that was stopped or interrupted: frames that already have a record are kept.
+async function resumeFormat(env, wasmModule, progs, rule, sup, signal, onProgress) {
+  if (!sup || sup.format !== SSD_FORMAT || sup.state !== "formatting") throw new Error("there is no unfinished format to resume");
+  const drive = await openDrive(env, wasmModule, progs, rule, sup);
+  return fillFrames(drive, true, signal, onProgress);
+}
+async function fillFrames(drive, resume, signal, onProgress) {
+  const sup = drive.sup, steps = sup.steps;
+  try {
+    await drive.saveSuper();
+    const CH = 8; let done = 0;
+    await Promise.all(drive.chans.map(async (r) => {
+      for (let j = 0; j < r.J; j += CH) {
+        if (drive.stopFlag || (signal && signal.stopped)) throw new Error("format stopped; resume it, or erase the drive");
+        await r.call({ type: "format", j0: j, j1: Math.min(r.J, j + CH), resume }, [], (p) => { done += p.n; onProgress && onProgress(done, sup.frames); });
+      }
+    }));
+    const sc = await drive.scan();
+    if (sc.bad || sc.lo !== 0 || sc.hi !== 0) throw new Error(`${sc.bad} frames still have no generation-0 record`);
+    sup.state = "ready"; sup.roots["0"] = await stackRoot(sup.frames, 0, steps[0], steps[1], sc.digs); sup.paths["0"] = "format";
+    await drive.saveSuper();
+  } catch (e) { await drive.close(); throw e; }
+  return drive;
+}
+
+class Drive {
+  constructor(env, sup, chans, progs, rule, wasmModule) { Object.assign(this, { env, sup, chans, progs, rule, wasmModule, stopFlag: false }); }
+  get N() { return this.sup.channels; }
+  get F() { return this.sup.frames; }
+  saveSuper() { return this.chans[0].call({ type: "putText", name: "super.json", text: JSON.stringify(this.sup, null, 1) }); }
+  async scan() {
+    const F = this.F, N = this.N, gens = new Uint32Array(F), engs = new Uint8Array(F), digs = new Uint8Array(F * 32); let bad = 0;
+    const parts = await Promise.all(this.chans.map((r) => r.call({ type: "scan" })));
+    parts.forEach((p, c) => { bad += p.bad; for (let j = 0; j < p.gens.length; j++) { const f = j * N + c; gens[f] = p.gens[j]; engs[f] = p.engs[j]; digs.set(p.digs.subarray(j * 32, j * 32 + 32), f * 32); } });
+    let lo = Infinity, hi = -Infinity; for (const g of gens) { if (g === 0xffffffff) continue; if (g < lo) lo = g; if (g > hi) hi = g; }
+    return { gens, engs, digs, bad, lo, hi };
+  }
+  stop() { this.stopFlag = true; }
+  // Advance every frame from generation g to g+1. mode: "storage" | "host" | "coop".
+  // host: { engine, q } ; coop: share of channels given to the host path (0..1).
+  async pass({ mode, engine, q = 8, share = 0.5, onEvent, thumbEveryMs = 250 }) {
+    this.stopFlag = false;
+    const sc = await this.scan();
+    if (sc.bad) throw new Error(`${sc.bad} frame records are missing or damaged; format the drive again`);
+    if (sc.hi - sc.lo > 1) throw new Error(`frames span generations ${sc.lo}..${sc.hi}; the drive is inconsistent`);
+    const g = sc.lo, N = this.N, F = this.F;
+    let hostCh = 0;
+    if (mode === "host") hostCh = N; else if (mode === "coop") hostCh = Math.max(1, Math.min(N - 1, Math.round(N * share)));
+    if ((mode === "host" || mode === "coop") && !engine) throw new Error("the host path needs an engine");
+    if (mode === "coop" && N < 2) throw new Error("cooperative mode needs at least 2 channels");
+    const todo = this.chans.map(() => []);
+    for (let f = 0; f < F; f++) if (sc.gens[f] === g) todo[f % N].push(Math.floor(f / N));
+    const total = todo.reduce((a, t) => a + t.length, 0), stats = newStats(total, F - total, g + 1, hostCh, N);
+    const emit = (e) => { e.t = now(); onEvent && onEvent(e, stats); };
+    let lastThumb = 0;
+    const wantThumb = () => { const t = now(); if (t - lastThumb > thumbEveryMs) { lastThumb = t; return true; } return false; };
+    const storageLoop = async (c) => {
+      const r = this.chans[c], list = todo[c];
+      const one = async () => {
+        while (list.length && !this.stopFlag) {
+          const j = list.shift(), t0 = now();
+          const a = await r.call({ type: "compute", j, gen: g, thumb: wantThumb() });
+          stats.done++; stats.storage.frames++; stats.storage.ms.read += a.ms.read; stats.storage.ms.check += a.ms.check; stats.storage.ms.xpu += a.ms.xpu;
+          stats.storage.ms.write += a.ms.write; stats.storage.ms.hash += a.ms.hash; stats.storage.lat += now() - t0; stats.storage.linkBytes += 160;
+          emit({ kind: "frame", path: "storage", c, f: a.f, gen: a.gen, digest: a.digest, thumb: a.thumb });
+        }
+      };
+      await Promise.all([one(), one()]); // two requests in flight keep the worker busy between messages
+    };
+    const hostLoop = async (chs) => {
+      const lists = chs.map((c) => todo[c]); let rr = 0, inflight = 0;
+      const nextJob = () => { for (let k = 0; k < lists.length; k++) { const i = (rr + k) % lists.length; if (lists[i].length) { rr = i + 1; return { c: chs[i], j: lists[i].shift() }; } } return null; };
+      const engCode = ENGINE_CODES[engine.name] || 2;
+      const lane = async () => {
+        for (let job = nextJob(); job && !this.stopFlag; job = nextJob()) {
+          const r = this.chans[job.c]; inflight++; stats.host.maxInflight = Math.max(stats.host.maxInflight, inflight);
+          const t0 = now(); const a = await r.call({ type: "read", j: job.j, gen: g }); const t1 = now(); inflight--;
+          stats.host.reads++; stats.host.readLat += t1 - t0; stats.host.ms.read += a.ms.read; stats.host.ms.check += a.ms.check;
+          const x0 = now(); const o1 = await engine.run(this.progs[0], a.buf, this.sup.steps[0], this.rule); const o2 = await engine.run(this.progs[1], o1.out, this.sup.steps[1], this.rule); const x1 = now();
+          stats.host.ms.xpu += o1.ms + o2.ms; stats.host.ms.engine += x1 - x0; // xpu = engine time; engine = wall time incl. queueing
+          const th = wantThumb() ? thumbOf(o2.out) : null;
+          const b = await r.call({ type: "write", j: job.j, gen: g + 1, buf: o2.out, eng: engCode }, [o2.out.buffer]);
+          stats.host.ms.write += b.ms.write; stats.host.ms.hash += b.ms.hash; stats.host.linkBytes += 2 * FRAME_BYTES;
+          stats.done++; stats.host.frames++;
+          emit({ kind: "frame", path: "host", c: job.c, f: b.f, gen: b.gen, digest: b.digest, thumb: th });
+        }
+      };
+      await Promise.all(Array.from({ length: Math.max(1, q) }, lane));
+    };
+    stats.t0 = now();
+    const jobs = [];
+    if (hostCh) jobs.push(hostLoop(Array.from({ length: hostCh }, (_, i) => i)));
+    for (let c = hostCh; c < N; c++) jobs.push(storageLoop(c));
+    let failure = null;
+    await Promise.all(jobs.map((p) => p.catch((e) => { failure = failure || e; this.stopFlag = true; })));
+    await Promise.all(this.chans.map((r) => r.call({ type: "flush" })));
+    stats.t1 = now();
+    if (failure) throw failure;
+    if (stats.done === total) {
+      const after = await this.scan();
+      if (after.lo !== g + 1 || after.hi !== g + 1) throw new Error(`after the pass frames span generations ${after.lo}..${after.hi}`);
+      stats.root = await stackRoot(F, g + 1, this.sup.steps[0], this.sup.steps[1], after.digs);
+      const prior = this.sup.roots[String(g + 1)];
+      stats.rootMatchesPrior = prior ? prior === stats.root : null;
+      this.sup.roots[String(g + 1)] = stats.root; this.sup.paths[String(g + 1)] = describeMix(after.engs);
+      await this.saveSuper();
+    } else stats.stopped = true;
+    return stats;
+  }
+  // Recompute sample frames from their seed on a host engine and compare with the stored digests.
+  async verify({ engine, samples = 4, onEvent }) {
+    const sc = await this.scan();
+    if (sc.bad) throw new Error(`${sc.bad} frame records are missing or damaged`);
+    const F = this.F, picks = new Set([0, F - 1]);
+    for (let i = 1; picks.size < Math.min(F, samples); i++) picks.add(Math.floor((i * 0.6180339887 % 1) * F));
+    const out = [];
+    for (const f of [...picks].sort((a, b) => a - b)) {
+      const g = sc.gens[f]; let x = seedField(frameSeed(this.sup.seed, f), this.sup.density); const t0 = now();
+      for (let k = 0; k < g; k++) { x = (await engine.run(this.progs[0], x, this.sup.steps[0], this.rule)).out; x = (await engine.run(this.progs[1], x, this.sup.steps[1], this.rule)).out; }
+      const d = await frameDigest(f, g, new Uint8Array(x.buffer, x.byteOffset, FRAME_BYTES));
+      const stored = sc.digs.subarray(f * 32, f * 32 + 32), ok = hex(d) === hex(stored);
+      const row = { f, gen: g, ok, madeBy: ENGINE_NAMES[sc.engs[f]] || "unknown", checkedOn: engine.label, ms: now() - t0, digest: hex(d).slice(0, 16) };
+      out.push(row); onEvent && onEvent(row);
+    }
+    let rootOk = null;
+    if (sc.lo === sc.hi && this.sup.roots[String(sc.lo)]) rootOk = (await stackRoot(F, sc.lo, this.sup.steps[0], this.sup.steps[1], sc.digs)) === this.sup.roots[String(sc.lo)];
+    return { rows: out, rootOk, gen: sc.lo === sc.hi ? sc.lo : null };
+  }
+  async close() { for (const r of this.chans) { try { await r.call({ type: "close" }); } catch { /* already gone */ } r.terminate(); } this.chans = []; }
+}
+const now = () => (globalThis.performance ? performance.now() : Date.now());
+function newStats(total, skipped, gen, hostCh, N) {
+  const ms = () => ({ read: 0, check: 0, xpu: 0, write: 0, hash: 0, engine: 0 });
+  return { total, skipped, gen, hostCh, N, done: 0, t0: 0, t1: 0, root: null,
+    storage: { frames: 0, ms: ms(), lat: 0, linkBytes: 0 }, host: { frames: 0, ms: ms(), reads: 0, readLat: 0, maxInflight: 0, linkBytes: 0 } };
+}
+function describeMix(engs) {
+  const n = new Map(); for (const e of engs) n.set(e, (n.get(e) || 0) + 1);
+  return [...n].map(([e, k]) => `${ENGINE_NAMES[e] || "?"} ×${k}`).join(", ");
+}
+
+// ---------- the RAM controller, main-thread side ----------
+async function openRam(env, bytes) {
+  const r = rpc(env.spawn(RAM_SRC)); await r.call({ type: "init", loc: env.loc, bytes });
+  return {
+    workload: (o, onProgress) => r.call({ type: "workload", ...o }, [], onProgress),
+    bench: (o = {}) => r.call({ type: "bench", ...o }),
+    async close() { try { await r.call({ type: "close" }); } catch { /* gone */ } r.terminate(); },
+    terminate: () => r.terminate(),
+  };
+}
+
+// ---------- the note's model of a 2 TiB drive (figures from the operator's note) ----------
+const NOTE_MEDIA = [
+  { id: "ddr", name: "Server DDR4 / DDR5", latUs: 0.07 },
+  { id: "optane", name: "3D XPoint (Optane P5800X)", latUs: 11 },
+  { id: "znand", name: "ULL Z-NAND (array read)", latUs: 3 },
+  { id: "xlflash", name: "ULL XL-FLASH (array read)", latUs: 4 },
+  { id: "slc", name: "Enterprise SLC (array read)", latUs: 25 },
+  { id: "tlc", name: "MLC / TLC NAND (array read)", latUs: 50 },
+  { id: "tlc-load", name: "TLC 980 Pro under load", latUs: 324 },
+];
+const NOTE_NAMESPACES = [
+  { ns: "nvme0n1", gib: 256, role: "byte-addressable SSD-RAM (CXL.mem or MGLRU + zswap)" },
+  { ns: "nvme0n2", gib: 1536, role: "raw LBA for XPU-initiated access (BaM, GDS)" },
+  { ns: "nvme0n3", gib: 256, role: "near-storage KV spill 128 GiB + over-provisioning 128 GiB" },
+];
+// Little's law: requests in flight needed to sustain bandwidth T at latency L with requests of `size` bytes
+const littleQ = (bytesPerSec, latUs, size) => (bytesPerSec * latUs * 1e-6) / size;
+const ansRatio = (s) => (s + 1) / 2;                 // HILOS: host traffic, baseline / attention-near-storage
+const alphaStar = (bPci, bSsd) => (2 * bPci) / (bSsd + bPci);
+
+return { CHANNEL_SRC, Drive, ENGINE_CODES, ENGINE_NAMES, FRAME_BYTES, FRAME_WORDS, LINE, MAX_CHANNELS, MAX_FRAMES, NOTE_MEDIA, NOTE_NAMESPACES, PAGE, RAM_SRC, REC_BYTES, REC_MAGIC, SSD_DIR, SSD_FORMAT, T20, alphaStar, ansRatio, formatDrive, frameDigest, frameSeed, hex, littleQ, openDrive, openRam, planCapacity, resumeFormat, seedField, stackRoot, thumbOf };
+})();
+const { BF1_SOURCE, BF2_SOURCE, COLUMNS, HEIGHT, LANES, LCUFA_COMPILER_VERSION, LCUFA_LANGUAGE, LcufaDiagnostic, MAX_ROWS, MAX_SLOTS, MAX_SOURCE_CHARS, MAX_STEPS, OPS, WGSL, WIDTH, WORDS, compile, parse, referenceRun } = __mod_lcufa;
+const { WORKER1_SRC, WORKER_SRC, createWasm1T, createWasm1TWorker, createWasmMT, createWebGPU } = __mod_engines;
+const { CHANNEL_SRC, Drive, ENGINE_CODES, ENGINE_NAMES, FRAME_BYTES, FRAME_WORDS, LINE, MAX_CHANNELS, MAX_FRAMES, NOTE_MEDIA, NOTE_NAMESPACES, PAGE, RAM_SRC, REC_BYTES, REC_MAGIC, SSD_DIR, SSD_FORMAT, T20, alphaStar, ansRatio, formatDrive, frameDigest, frameSeed, hex, littleQ, openDrive, openRam, planCapacity, resumeFormat, seedField, stackRoot, thumbOf } = __mod_ssd;
+
+const CONSOLE_VERSION = "1.0.0";
+const XPU_1T = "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AgBqIAAgLmooAgBqIAAgL2ooAgBqIAcgLmooAgBqIC1BGGooAgBqIAcgL2ooAgBqIAZxNgIAICpBHGogK0EcaigCACAMIApBHHIiCmooAgBqIAwgLEEcciIsaigCAGogACAKaigCAGogACAsaigCAGogByAKaigCAGogLUEcaigCAGogByAsaigCAGogBnE2AgAgKUEIaiEpIChBIGoiKEGAIEcNAAwDCwtBACEoQfgHISkDQCAgIChqIiogJyAoaiIrKAIAIAwgKUECdEHgH3EiCmooAgBqIAwgKUGQeGpB+AdxQQJ0IixqKAIAaiAAIApqKAIAaiAAICxqKAIAaiAHIApqKAIAaiAmIChqIi0oAgBqIAcgLGooAgBqIAVwNgIAICpBBGogK0EEaigCACAMIApBBHIiLmooAgBqIAwgLEEEciIvaigCAGogACAuaigCAGogACAvaigCAGogByAuaigCAGogLUEEaigCAGogByAvaigCAGogBXA2AgAgKkEIaiArQQhqKAIAIAwgCkEIciIuaigCAGogDCAsQQhyIi9qKAIAaiAAIC5qKAIAaiAAIC9qKAIAaiAHIC5qKAIAaiAtQQhqKAIAaiAHIC9qKAIAaiAFcDYCACAqQQxqICtBDGooAgAgDCAKQQxyIi5qKAIAaiAMICxBDHIiL2ooAgBqIAAgLmooAgBqIAAgL2ooAgBqIAcgLmooAgBqIC1BDGooAgBqIAcgL2ooAgBqIAVwNgIAICpBEGogK0EQaigCACAMIApBEHIiLmooAgBqIAwgLEEQciIvaigCAGogACAuaigCAGogACAvaigCAGogByAuaigCAGogLUEQaigCAGogByAvaigCAGogBXA2AgAgKkEUaiArQRRqKAIAIAwgCkEUciIuaigCAGogDCAsQRRyIi9qKAIAaiAAIC5qKAIAaiAAIC9qKAIAaiAHIC5qKAIAaiAtQRRqKAIAaiAHIC9qKAIAaiAFcDYCACAqQRhqICtBGGooAgAgDCAKQRhyIi5qKAIAaiAMICxBGHIiL2ooAgBqIAAgLmooAgBqIAAgL2ooAgBqIAcgLmooAgBqIC1BGGooAgBqIAcgL2ooAgBqIAVwNgIAICpBHGogK0EcaigCACAMIApBHHIiCmooAgBqIAwgLEEcciIsaigCAGogACAKaigCAGogACAsaigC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";
+const XPU_MT = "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IC1BGGooAgBqIAcgL2ooAgBqIAZxNgIAICpBHGogK0EcaigCACAMIApBHHIiCmooAgBqIAwgLEEcciIsaigCAGogACAKaigCAGogACAsaigCAGogByAKaigCAGogLUEcaigCAGogByAsaigCAGogBnE2AgAgKUEIaiEpIChBIGoiKEGAIEcNAAwDCwtBACEoQfgHISkDQCAgIChqIiogJyAoaiIrKAIAIAwgKUECdEHgH3EiCmooAgBqIAwgKUGQeGpB+AdxQQJ0IixqKAIAaiAAIApqKAIAaiAAICxqKAIAaiAHIApqKAIAaiAmIChqIi0oAgBqIAcgLGooAgBqIAVwNgIAICpBBGogK0EEaigCACAMIApBBHIiLmooAgBqIAwgLEEEciIvaigCAGogACAuaigCAGogACAvaigCAGogByAuaigCAGogLUEEaigCAGogByAvaigCAGogBXA2AgAgKkEIaiArQQhqKAIAIAwgCkEIciIuaigCAGogDCAsQQhyIi9qKAIAaiAAIC5qKAIAaiAAIC9qKAIAaiAHIC5qKAIAaiAtQQhqKAIAaiAHIC9qKAIAaiAFcDYCACAqQQxqICtBDGooAgAgDCAKQQxyIi5qKAIAaiAMICxBDHIiL2ooAgBqIAAgLmooAgBqIAAgL2ooAgBqIAcgLmooAgBqIC1BDGooAgBqIAcgL2ooAgBqIAVwNgIAICpBEGogK0EQaigCACAMIApBEHIiLmooAgBqIAwgLEEQciIvaigCAGogACAuaigCAGogACAvaigCAGogByAuaigCAGogLUEQaigCAGogByAvaigCAGogBXA2AgAgKkEUaiArQRRqKAIAIAwgCkEUciIuaigCAGogDCAsQRRyIi9qKAIAaiAAIC5qKAIAaiAAIC9qKAIAaiAHIC5qKAIAaiAtQRRqKAIAaiAHIC9qKAIAaiAFcDYCACAqQRhqICtBGGooAgAgDCAKQRhyIi5qKAIAaiAMICxBGHIiL2ooAgBqIAAgLmooAgBqIAAgL2ooAgBqIAcgLmooAgBqIC1BGGooAgBqIAcgL2ooAgBqIAVwNgIAICpBHGogK0EcaigCACAMIApBHHIiCmooAgBqIAwgLEEcciIsaigCAGogACAKaigCAGogACAsaigCAGogByAKaigCAGogLUEcaigCAGogByAsaigCAGogBXA2AgAgKUEIaiEpIChBIGoiKEGAIEcNAAwCCwsCQCAOQQJHDQAgISAHaiEKICEgAGohLEEAITBBASExQf8AITIgIiEqICAhKwNAIDBBAWohMCAnIDJBBXRB4B9xIgBqIS0gIiAAaiEoICYgAGohKSAnIDFBBXRB4B9xIgBqIS4gIiAAaiEvICYgAGohM0EAIQADQCArIABqIBIgEyAqIABqKAIAQQFxIgcbQQAgCiAAaigCAEEBcSAtIABqKAIAQQFxaiAuIABqKAIAQQFxaiAoIABqKAIAQQFxaiAvIABqKAIAQQFxaiApIABqKAIAQQFxaiAsIABqKAIAQQFxaiAzIABqKAIAQQFxaiIMQQhGGyAPIA0gBxtBACAMQQdGGyAQIAkgBxtBACAMQQZGGyAEIAMgBxtBACAMQQVGGyABIAIgBxtBACAMQQRGGyAYIBwgBxtBACAMQQNGGyAdIB4gBxtBACAMQQJGGyAfIBsgBxtBACAMQQFGG0EAIAggESAHGyAMG3JycnJycnJyNgIAIABBBGoiAEEgRw0ACyAyQQFqITIgCkEgaiEKICxBIGohLCAqQSBqISogK0EgaiErIDFBAWohMSAwQYABRg0CDAALCyAhIABqIQogISAHaiEsQQAhMEH/ACExQQEhMiAgISogIiErA0AgMEEBaiEwICYgMkEFdEHgH3EiAGohLSAiIABqISggJyAAaiEpICYgMUEFdEHgH3EiAGohLiAiIABqIS8gJyAAaiEzQQAhAANAICogAGogEiATICsgAGooAgAgDnAiBxtBACAsIABqKAIAIA5wQQBHIDMgAGooAgAgDnBBAEdqICkgAGooAgAgDnBBAEdqIC8gAGooAgAgDnBBAEdqICggAGooAgAgDnBBAEdqIC4gAGooAgAgDnBBAEdqIAogAGooAgAgDnBBAEdqIC0gAGooAgAgDnBBAEdqIgxBCEYbIA8gDSAHG0EAIAxBB0YbIBAgCSAHG0EAIAxBBkYbIAQgAyAHG0EAIAxBBUYbIAEgAiAHG0EAIAxBBEYbIBggHCAHG0EAIAxBA0YbIB0gHiAHG0EAIAxBAkYbIB8gGyAHG0EAIAxBAUYbQQAgCCARIAcbIAwbcnJycnJycnI2AgAgAEEEaiIAQSBHDQALIDJBAWohMiAqQSBqISogK0EgaiErIApBIGohCiAsQSBqISwgMUEBaiExIDBBgAFHDQALCyAgQYAgaiEgICNBgAhqISMgIkGAIGohIiAkQYAIaiEkIBkgGkYNBgwACwsgAyAETQ0EAkAgAyAEayIRQQtNDQAgDCAKa0H/P3FFDQAgDCAIa0H/P3FFDQAgDEETdCABQQV0IgdqQbCwgIAAaiEAIAhBE3QgB2pBsLCAgABqIQ4gCkETdCAHakGwsICAAGohBwNAIAAgDv0ABAAgB/0ABAD9Uf0LBAAgAEEQaiEAIA5BEGohDiAHQRBqIQcgEUF8aiIRDQAMBgsLIAMgBGshDiABQQV0IQADQCANIABqIgcgCSAAaiIMKAIAIAsgAGoiCCgCAHM2AgAgB0EEaiAMQQRqKAIAIAhBBGooAgBzNgIAIA1BCGohDSAJQQhqIQkgC0EIaiELIA5BfmoiDg0ADAULCyADIARrIQ4gAUEFdCEAA0AgDSAAaiIHIAkgAGoiDCgCACALIABqIggoAgBsIAZxNgIAIAdBBGogDEEEaigCACAIQQRqKAIAbCAGcTYCACANQQhqIQ0gCUEIaiEJIAtBCGohCyAOQX5qIg4NAAwECwsgAyAEayEIIAxBE3QgAUEFdCIAakGwsICAAGohByAKQRN0IABqQbCwgIAAaiEMIAb9ESEWIBH9ESEXIA5BAkf9EUEf/asBQR/9rAEhNANAIAz9AAQAIBf9UCEUAkAgDkECRiIADQAgFP0bACAFcP0RIRULAkAgAA0AIBUgFP0bASAFcP0cASEVCwJAIAANACAVIBT9GwIgBXD9HAIhFQsCQCAADQAgFSAU/RsDIAVw/RwDIRULIAcgFSAUIBb9TiA0/VL9CwQAIAdBEGohByAMQRBqIQwgCEF8aiIIRQ0DDAALCyADIARrIQ4gAUEFdCEAA0AgDSAAaiIHIAkgAGoiDCgCACALIABqIggoAgBqIAZxNgIAIAdBBGogDEEEaigCACAIQQRqKAIAaiAGcTYCACANQQhqIQ0gCUEIaiEJIAtBCGohCyAOQX5qIg4NAAwCCwsgAyAEayEOIAFBBXQhAANAIA0gAGoiByAJIABqIgwoAgAgCyAAaiIIKAIAaiAFcDYCACAHQQRqIAxBBGooAgAgCEEEaigCAGogBXA2AgAgDUEIaiENIAlBCGohCSALQQhqIQsgDkF+aiIODQALCwsRACAAQT9xQQ90QcCwgoQAagsuAEEAQQA2AsCwgIUAQQBBADYCxLCAhQBBAEEANgLIsICFAEEAQQA2ArCwgIQACwsXAQEUAgAAABQAAAAAABAACAAAAAwAAAA=";
+const $ = (id) => document.getElementById(id);
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const GiB = 1073741824, MiB = 1048576;
+const S = { engines: [], drive: null, sup: null, busy: false, mode: "storage", quota: null, ram: null, lastRates: {}, lastHostRead: null, bench: null, pass: null };
+const RULE = { birth: 1 << 3, survive: 12 };
+const PROGS = [compile(BF1_SOURCE), compile(BF2_SOURCE)];
+let MODULE = null;
+
+/* ---------- formatting ---------- */
+const fmtB = (b) => b >= GiB * 1024 ? (b / GiB / 1024).toFixed(2) + " TiB" : b >= GiB ? (b / GiB).toFixed(2) + " GiB" : b >= MiB ? (b / MiB).toFixed(1) + " MiB" : b >= 1024 ? (b / 1024).toFixed(1) + " KiB" : Math.round(b) + " B";
+const fmtN = (n) => Number(n).toLocaleString("en-US");
+const fmtT = (s) => !isFinite(s) ? "—" : s < 60 ? s.toFixed(1) + " s" : s < 3600 ? Math.floor(s / 60) + " min " + Math.round(s % 60) + " s" : Math.floor(s / 3600) + " h " + Math.round((s % 3600) / 60) + " min";
+const short = (h) => h ? h.slice(0, 16) + "…" : "—";
+const now = () => performance.now();
+function addLog(kind, text) { const el = $("log"), line = document.createElement("div"), k = document.createElement("span"); k.className = kind; k.textContent = kind.padEnd(8);
+  line.append(k, document.createTextNode(text)); el.append(line); while (el.childNodes.length > 400) el.firstChild.remove(); el.scrollTop = el.scrollHeight; }
+const setMsg = (id, text, cls = "") => { const m = $(id); m.className = "msg " + cls; m.textContent = text; };
+function kv(id, pairs) { const el = $(id); el.textContent = ""; for (const [k, v] of pairs) { const a = document.createElement("span"), b = document.createElement("span"); a.textContent = k; b.textContent = v; el.append(a, b); } }
+function table(id, head, rows, numCols = []) {
+  const t = $(id); t.textContent = ""; const tr = document.createElement("tr");
+  head.forEach((h, i) => { const th = document.createElement("th"); th.textContent = h; if (numCols.includes(i)) th.className = "num"; tr.append(th); }); t.append(tr);
+  for (const r of rows) { const row = document.createElement("tr"); r.forEach((c, i) => { const td = document.createElement("td");
+    if (c && typeof c === "object") { td.textContent = c.text; if (c.cls) td.className = c.cls; } else td.textContent = c; if (numCols.includes(i)) td.classList.add("num"); row.append(td); }); t.append(row); }
+}
+
+/* ---------- workers and engines ---------- */
+function spawn(src) {
+  const url = URL.createObjectURL(new Blob([src], { type: "text/javascript" })); const w = new Worker(url); URL.revokeObjectURL(url);
+  const hs = new Set(); w.onmessage = (e) => hs.forEach((h) => h(e.data));
+  w.onmessageerror = () => hs.forEach((h) => h({ type: "error", message: "a worker could not read a message" }));
+  w.onerror = (e) => { e.preventDefault?.(); hs.forEach((h) => h({ type: "error", message: e.message || "worker error" })); };
+  return { post: (m, tr) => w.postMessage(m, tr || []), onMessage: (f) => hs.add(f), offMessage: (f) => hs.delete(f), terminate: () => w.terminate() };
+}
+async function startEngines() {
+  const list = [];
+  try { list.push(await createWasm1TWorker(b64(XPU_1T), spawn)); } catch { list.push(await createWasm1T(b64(XPU_1T))); }
+  const hw = navigator.hardwareConcurrency || 4;
+  if (globalThis.crossOriginIsolated && typeof SharedArrayBuffer !== "undefined") {
+    try { list.push(await createWasmMT(b64(XPU_MT), Math.max(2, Math.min(hw, 16)), spawn)); } catch (e) { list.push({ name: "wasm-mt", unavailable: "threads failed: " + e.message }); }
+  } else list.push({ name: "wasm-mt", unavailable: "needs a cross-origin isolated page (run it locally)" });
+  if (navigator.gpu) { try { list.push(await createWebGPU(navigator.gpu)); } catch (e) { list.push({ name: "webgpu", unavailable: e.message }); } }
+  else list.push({ name: "webgpu", unavailable: "WebGPU is not available in this browser" });
+  S.engines = list;
+  for (const id of ["sel-engine", "sel-vengine"]) { const sel = $(id); sel.textContent = "";
+    for (const e of list.filter((x) => !x.unavailable)) { const o = document.createElement("option"); o.value = e.name; o.textContent = e.label; sel.append(o); } }
+  const best = list.find((e) => e.name === "webgpu" && !e.unavailable) || list.find((e) => e.name === "wasm-mt" && !e.unavailable) || list[0];
+  $("sel-engine").value = best.name; $("sel-vengine").value = best.name;
+}
+const engineByName = (n) => S.engines.find((e) => e.name === n && !e.unavailable);
+function renderPills() {
+  const p = $("pills"); p.textContent = "";
+  const add = (t, cls, title) => { const s = document.createElement("span"); s.className = "pill " + cls; s.textContent = t; if (title) s.title = title; p.append(s); };
+  add(S.opfs ? "disk: OPFS" : "disk: off", S.opfs ? "ok" : "err", S.opfs ? "Origin Private File System on this machine's disk" : S.opfsWhy);
+  add(`${navigator.hardwareConcurrency || "?"} CPU threads`, "ok");
+  for (const e of S.engines) add(e.unavailable ? `${e.name}: off` : e.label, e.unavailable ? "off" : "ok", e.unavailable || "ready");
+}
+
+/* ---------- OPFS environment ---------- */
+async function rootDir() { return navigator.storage.getDirectory(); }
+const ENV = {
+  spawn, loc: { dir: SSD_DIR },
+  async readSuper() {
+    try { const d = await (await rootDir()).getDirectoryHandle(SSD_DIR); const f = await (await d.getFileHandle("super.json")).getFile(); return JSON.parse(await f.text()); }
+    catch { return null; }
+  },
+  async eraseAll() { try { await (await rootDir()).removeEntry(SSD_DIR, { recursive: true }); } catch (e) { if (e && e.name !== "NotFoundError") throw e; } },
+};
+async function checkOpfs() {
+  if (!navigator.storage || !navigator.storage.getDirectory) { S.opfsWhy = "this browser has no Origin Private File System"; return false; }
+  try { await rootDir(); } catch (e) { S.opfsWhy = "browser storage is blocked here (" + (e.name || e.message) + "); open the downloaded copy instead"; return false; }
+  // sync access handles exist only in workers: prove one works before offering the drive
+  const probe = `${"onmessage"} = async () => { try { const r = await navigator.storage.getDirectory(); const d = await r.getDirectoryHandle(${JSON.stringify(SSD_DIR + "-probe")}, { create: true });
+    const h = await (await d.getFileHandle('p', { create: true })).createSyncAccessHandle(); h.write(new Uint8Array(8), { at: 0 }); h.close(); await r.removeEntry(${JSON.stringify(SSD_DIR + "-probe")}, { recursive: true }); postMessage('ok'); } catch (e) { postMessage(String(e && e.message || e)); } };`;
+  const w = spawn(probe); const ans = await new Promise((res) => { w.onMessage(res); w.post({}); setTimeout(() => res("no answer from the storage worker"), 8000); }); w.terminate();
+  if (ans !== "ok") { S.opfsWhy = "file handles are not available here: " + (typeof ans === "string" ? ans : ans.message); return false; }
+  return true;
+}
+async function refreshQuota() {
+  if (!navigator.storage || !navigator.storage.estimate) { S.quota = null; kv("quota", [["browser quota", "unknown"]]); return; }
+  const est = await navigator.storage.estimate(); const ours = S.sup ? planCapacity(S.sup.capacity_bytes).used : 0;
+  const free = Math.max(0, est.quota - est.usage + ours);
+  S.quota = { quota: est.quota, usage: est.usage, free, max: Math.floor(free * 0.9 / (GiB / 4)) * (GiB / 4) };
+  const persisted = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+  kv("quota", [["browser quota", `${fmtB(est.quota)} for this page`], ["in use", `${fmtB(est.usage)}${ours ? ` (drive ${fmtB(ours)})` : ""}`],
+    ["largest drive", `${fmtB(S.quota.max)} (90 % of what is free to this page)`], ["eviction", persisted ? "protected (kept)" : "the browser may clear it if the disk runs low"]]);
+}
+
+/* ---------- drive panel ---------- */
+function capBytes() { return Math.round(Number($("in-cap").value) * GiB); }
+function drawPlan() {
+  const cap = capBytes(); if (!(cap > 0)) return; const p = planCapacity(cap);
+  const parts = [["ns1", p.ns1, "ns1 SSD-RAM"], ["ns2", p.ns2, "ns2 frame stack"], ["ns3", p.ns3, "ns3 records"], ["res", p.reserve, "reserve"]];
+  const bar = $("nsbar"); bar.textContent = ""; const leg = $("nsleg"); leg.textContent = "";
+  for (const [k, b, name] of parts) { const i = document.createElement("i"); i.className = "c-" + k; i.style.flex = String(Math.max(b, cap / 400)); i.title = `${name}: ${fmtB(b)}`; bar.append(i);
+    const s = document.createElement("span"); const sw = document.createElement("b"); sw.className = "c-" + k; s.append(sw, `${name} ${fmtB(b)}`); leg.append(s); }
+  const s = document.createElement("span"); s.textContent = `· ${fmtN(p.F)} frames of 512 KiB, two slots each`; leg.append(s);
+}
+function renderDrive() {
+  const sup = S.sup;
+  if (!sup) { $("b-resume").classList.add("hidden"); kv("drive", [["drive", "none yet: choose a size and press Format"]]); $("b-pass").disabled = true; $("b-verify").disabled = true; $("b-ram").disabled = true; $("b-bench").disabled = true; return; }
+  const gens = Object.keys(sup.roots).map(Number).sort((a, b) => a - b), g = gens.length ? gens.at(-1) : null;
+  kv("drive", [["state", sup.state === "ready" ? "ready" : "format not finished: press Resume format"], ["frames", `${fmtN(sup.frames)} × 512 KiB on ${sup.channels} channel${sup.channels > 1 ? "s" : ""}`],
+    ["capacity", `${fmtB(sup.capacity_bytes)} (ns1 ${fmtB(sup.ns1_bytes)})`], ["pass", `BF1 ${sup.steps[0]} steps + BF2 ${sup.steps[1]} steps, seed ${sup.seed}, density ${sup.density} %`],
+    ["generation", g === null ? "—" : String(g)], ["root", g === null ? "—" : sup.roots[String(g)]]]);
+  const ready = sup.state === "ready" && !S.busy;
+  $("b-pass").disabled = !ready; $("b-verify").disabled = !ready; $("b-ram").disabled = !ready; $("b-bench").disabled = !ready;
+  table("roots-t", ["gen", "stack root · written by"], gens.map((k) => [String(k), { text: sup.roots[String(k)] + "\n" + (sup.paths[String(k)] || ""), cls: "wrapcell" }]), [0]);
+  $("b-resume").classList.toggle("hidden", sup.state === "ready");
+  drawChans();
+}
+const BUSY = ["b-format", "b-resume", "b-erase", "b-pass", "b-verify", "b-ram", "b-bench", "b-max", "in-cap", "in-ch", "in-seed", "in-dens", "in-s1", "in-s2"];
+function setBusy(on) { S.busy = on; for (const id of BUSY) $(id).disabled = on || !S.opfs; $("b-stop").disabled = !on; if (!on) renderDrive(); }
+let formatArmed = 0;
+async function doFormat() {
+  if (S.busy) return;
+  const cap = capBytes(), N = Number($("in-ch").value), seed = Number($("in-seed").value) >>> 0, dens = Math.max(0, Math.min(100, Number($("in-dens").value) | 0));
+  const steps = [Number($("in-s1").value) | 0, Number($("in-s2").value) | 0];
+  if (!(cap >= 64 * MiB)) return setMsg("fmsg", "capacity must be at least 0.0625 GiB", "err");
+  if (S.quota && cap > S.quota.free) return setMsg("fmsg", `only ${fmtB(S.quota.free)} is free to this page`, "err");
+  if (steps.some((s) => s < 1 || s > 1000)) return setMsg("fmsg", "steps must be 1..1000", "err");
+  const p = planCapacity(cap);
+  if (Date.now() - formatArmed > 8000) { formatArmed = Date.now(); $("b-format").textContent = `Confirm: write ${fmtB(p.F * FRAME_BYTES)}`;
+    setMsg("fmsg", `Formatting erases the current drive and reserves ${fmtB(p.used)} of this machine's disk until you press Erase. Press again within 8 s to confirm.`, "warn");
+    setTimeout(() => { if (Date.now() - formatArmed >= 8000) $("b-format").textContent = "Format"; }, 8100); return; }
+  formatArmed = 0; $("b-format").textContent = "Format";
+  setBusy(true); const t0 = now(); $("fbar").firstChild.style.width = "0";
+  addLog("PLAN", `Format ${fmtB(cap)}: ${fmtN(p.F)} frames on ${N} channels, ns1 ${fmtB(p.ns1)}, seed ${seed}, density ${dens} %, pass = BF1 ${steps[0]} + BF2 ${steps[1]} steps.`);
+  try {
+    if (S.drive) { await S.drive.close(); S.drive = null; } if (S.ram) { await S.ram.close(); S.ram = null; }
+    let last = 0; S.formatSignal = { stopped: false };
+    const drive = await formatDrive(ENV, MODULE, PROGS, RULE, { capacity: cap, channels: N, seed, density: dens, steps, consoleVersion: CONSOLE_VERSION, signal: S.formatSignal }, (done, total) => {
+      const t = now(); if (t - last < 150 && done < total) return; last = t; const s = (t - t0) / 1000, rate = done * FRAME_BYTES / s;
+      $("fbar").firstChild.style.width = (100 * done / total).toFixed(1) + "%";
+      setMsg("fmsg", `${fmtN(done)} / ${fmtN(total)} frames · ${fmtB(rate)}/s written · ${fmtT((total - done) * FRAME_BYTES / rate)} left`);
+    });
+    S.drive = drive; S.sup = drive.sup; S.formatSignal = null;
+    const s = (now() - t0) / 1000;
+    setMsg("fmsg", `formatted in ${fmtT(s)} · ${fmtB(p.F * FRAME_BYTES / s)}/s · root ${short(drive.sup.roots["0"])}`, "ok");
+    addLog("OBSERVE", `formatted ${fmtN(p.F)} frames in ${fmtT(s)} (${fmtB(p.F * FRAME_BYTES / s)}/s incl. generation and SHA-256); root(0) ${drive.sup.roots["0"]}`);
+    S.ram = await openRam(ENV, drive.sup.ns1_bytes);
+  } catch (e) { S.formatSignal = null; S.drive = null; setMsg("fmsg", "format failed: " + e.message, "err"); addLog("EMIT", "format failed: " + e.message); S.sup = await ENV.readSuper(); }
+  finally { setBusy(false); await refreshQuota(); }
+}
+async function doResume() {
+  if (S.busy || !S.sup || S.sup.state === "ready") return; setBusy(true); const t0 = now(); let last = 0; S.formatSignal = { stopped: false };
+  addLog("PLAN", `Resume the format of ${fmtN(S.sup.frames)} frames; frames that already have a record are kept.`);
+  try {
+    S.drive = await resumeFormat(ENV, MODULE, PROGS, RULE, S.sup, S.formatSignal, (done, total) => { const t = now(); if (t - last < 150 && done < total) return; last = t;
+      $("fbar").firstChild.style.width = (100 * done / total).toFixed(1) + "%"; setMsg("fmsg", `${fmtN(done)} / ${fmtN(total)} frames checked or written`); });
+    S.sup = S.drive.sup; S.formatSignal = null; S.ram = await openRam(ENV, S.sup.ns1_bytes);
+    setMsg("fmsg", `format finished in ${fmtT((now() - t0) / 1000)} · root ${short(S.sup.roots["0"])}`, "ok"); addLog("OBSERVE", `format resumed and finished; root(0) ${S.sup.roots["0"]}`);
+  } catch (e) { S.formatSignal = null; S.drive = null; setMsg("fmsg", "resume failed: " + e.message, "err"); addLog("EMIT", e.message); S.sup = await ENV.readSuper(); }
+  finally { setBusy(false); await refreshQuota(); }
+}
+async function doErase() {
+  if (S.busy) return; if (!S.sup) return setMsg("fmsg", "there is no drive to erase");
+  setBusy(true);
+  try { if (S.drive) await S.drive.close(); if (S.ram) await S.ram.close(); S.drive = null; S.ram = null; await ENV.eraseAll(); S.sup = null;
+    setMsg("fmsg", "drive erased; its disk space is free again", "ok"); addLog("OBSERVE", "drive erased"); }
+  catch (e) { setMsg("fmsg", "erase failed: " + e.message, "err"); }
+  finally { setBusy(false); await refreshQuota(); }
+}
+
+/* ---------- stream panel ---------- */
+const MODE_NOTES = {
+  storage: "Each channel worker owns its files and runs its own XPU (Wasm, one thread each). A frame is read, verified, advanced and written without leaving its worker; only a 32-byte digest crosses to the page.",
+  host: "Frames are read out of the channel workers (Q requests in flight), run on the host engine you choose, and written back. Two whole frames cross the host link per frame. Browsers have no direct disk-to-GPU path, so WebGPU frames are staged through RAM.",
+  coop: "The first channels serve the host path and the rest compute in storage, both at once. The host gets about as many channels as it is worth in-storage workers, from the rates of the last runs.",
+};
+function setMode(m) { S.mode = m; document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m))); $("mode-note").textContent = MODE_NOTES[m];
+  $("in-q").disabled = m === "storage"; $("sel-engine").disabled = m === "storage"; $("in-share").disabled = m !== "coop"; if (m === "coop") suggestShare(); drawChans(); }
+function suggestShare() {
+  if (!S.sup) return; const N = S.sup.channels, h = S.lastRates.host, s = S.lastRates.storagePerChannel;
+  const k = h && s ? Math.round(h / s) : Math.round(N / 2); $("in-share").max = String(Math.max(1, N - 1)); $("in-share").value = String(Math.max(1, Math.min(N - 1, k)));
+}
+const chanEls = [];
+function drawChans() {
+  const box = $("chans"); box.textContent = ""; chanEls.length = 0; if (!S.sup) return;
+  const N = S.sup.channels, hostCh = S.mode === "host" ? N : S.mode === "coop" ? Number($("in-share").value) : 0;
+  box.style.gridTemplateColumns = `repeat(${Math.min(8, N)}, minmax(0,1fr))`;
+  for (let c = 0; c < N; c++) { const d = document.createElement("div"); d.className = "chan"; const k = document.createElement("span"); k.className = "k"; k.textContent = c < hostCh ? "host" : "xpu";
+    const n = document.createElement("span"); n.textContent = "ch" + String(c).padStart(2, "0"); d.append(k, n); box.append(d); chanEls.push(d); }
+}
+function flash(c, path) { const el = chanEls[c]; if (!el) return; el.classList.add(path === "host" ? "host" : "store"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("host", "store"), 220); }
+const PAL = (() => { const p = new Uint8ClampedArray(9 * 4); const stops = [[14, 16, 22], [40, 60, 110], [76, 95, 194], [31, 133, 119], [76, 196, 178], [240, 162, 59], [255, 210, 140], [255, 240, 220], [255, 255, 255]];
+  stops.forEach((c, i) => p.set([...c, 255], i * 4)); return p; })();
+function drawThumb(th, label) {
+  const cv = $("cv"), ctx = cv.getContext("2d"), img = ctx.createImageData(128, 128);
+  for (let i = 0; i < 16384; i++) img.data.set(PAL.subarray(th[i] * 4, th[i] * 4 + 4), i * 4);
+  ctx.putImageData(img, 0, 0); $("tag").textContent = label;
+}
+function drawSplit(st) {
+  const box = $("split"); box.textContent = "";
+  for (const [name, p] of [["in-storage", st.storage], ["host path", st.host]]) {
+    if (!p.frames) continue; const m = p.ms, tot = m.read + m.check + m.xpu + m.write + m.hash; if (!(tot > 0)) continue;
+    const r = document.createElement("div"); r.className = "r"; const a = document.createElement("span"); a.textContent = name; const s = document.createElement("div"); s.className = "s";
+    for (const k of ["read", "check", "xpu", "write", "hash"]) { const i = document.createElement("i"); i.className = "t-" + k; i.style.width = (100 * m[k] / tot) + "%"; i.title = `${k}: ${(m[k] / p.frames).toFixed(2)} ms per frame`; s.append(i); }
+    const b = document.createElement("span"); b.className = "mono"; b.textContent = (tot / p.frames).toFixed(1) + " ms/f"; r.append(a, s, b); box.append(r);
+  }
+}
+function renderLive(st, final) {
+  const t = ((final ? st.t1 : now()) - st.t0) / 1000; if (!(t > 0)) return;
+  const fps = st.done / t, steps = S.sup.steps[0] + S.sup.steps[1];
+  $("pbar").firstChild.style.width = (100 * (st.done + st.skipped) / (st.total + st.skipped)).toFixed(2) + "%";
+  $("m-fps").textContent = fps.toFixed(1);
+  $("m-io").textContent = fmtB(fps * 2 * FRAME_BYTES) + "/s";
+  $("m-mlu").textContent = (fps * FRAME_WORDS * steps / 1e6).toFixed(1);
+  $("m-link").textContent = fmtB((st.host.linkBytes + st.storage.linkBytes) / t) + "/s";
+  $("m-eta").textContent = final ? "done" : fmtT((st.total - st.done) / Math.max(fps, 1e-9));
+  drawSplit(st);
+  const pairs = [];
+  if (st.host.reads) {
+    const L = st.host.readLat / st.host.reads / 1000, T = st.host.reads / t;
+    const Q = T * L, lim = Number($("in-q").value);
+    pairs.push(["host reads", `L = ${(L * 1000).toFixed(2)} ms per 512 KiB request · T = ${T.toFixed(1)} requests/s · Q = T × L = ${Q.toFixed(2)} in flight (limit ${lim}) · ${Q < lim / 2 ? "the host XPU, not the disk, sets the pace" : "the disk path is saturated: raise the queue depth"}`]);
+  }
+  if (st.storage.frames) pairs.push(["in-storage", `${st.storage.frames} frames · ${(st.storage.frames / t / (st.N - st.hostCh)).toFixed(1)} frames/s per channel · ${fmtB(st.storage.linkBytes)} crossed to the page`]);
+  if (st.host.frames) pairs.push(["host path", `${st.host.frames} frames · ${(st.host.frames / t).toFixed(1)} frames/s · ${fmtB(st.host.linkBytes)} crossed to the page`]);
+  kv("little", pairs);
+}
+async function doPass() {
+  if (S.busy || !S.drive) return; const mode = S.mode, eng = engineByName($("sel-engine").value);
+  if (mode !== "storage" && !eng) return setMsg("pmsg", "choose a host engine", "err");
+  if (mode === "coop" && S.sup.channels < 2) return setMsg("pmsg", "cooperative mode needs a drive with 2 or more channels", "err");
+  setBusy(true); setMsg("rmsg", ""); const N = S.sup.channels;
+  const share = mode === "coop" ? Math.max(1, Math.min(N - 1, Number($("in-share").value) | 0)) / N : 0;
+  const q = Math.max(1, Math.min(64, Number($("in-q").value) | 0));
+  addLog("PLAN", `Pass ${mode} on ${fmtN(S.sup.frames)} frames${mode !== "storage" ? `, host ${eng.label}, queue depth ${q}` : ""}${mode === "coop" ? `, ${Math.round(share * N)} of ${N} channels to the host` : ""}.`);
+  setMsg("pmsg", "running…"); drawChans(); let st = null, live = true;
+  const tick = () => { if (!live) return; if (st) renderLive(st, false); setTimeout(() => requestAnimationFrame(tick), 180); };
+  try {
+    requestAnimationFrame(tick);
+    const res = await S.drive.pass({ mode, engine: eng, q, share, onEvent: (e, s) => { st = s; flash(e.c, e.path); if (e.thumb) drawThumb(e.thumb, `frame ${fmtN(e.f)} · gen ${e.gen} · ${e.path === "host" ? "host" : "ch" + String(e.c).padStart(2, "0")}`); } });
+    live = false; st = res; renderLive(res, true);
+    const t = (res.t1 - res.t0) / 1000;
+    if (res.storage.frames) S.lastRates.storagePerChannel = res.storage.frames / t / (N - res.hostCh);
+    if (res.host.frames) { S.lastRates.host = res.host.frames / t; S.lastHostRead = { L: res.host.readLat / res.host.reads / 1000, T: res.host.reads / t }; }
+    S.lastRates.storageLink = res.storage.frames ? res.storage.linkBytes / res.storage.frames : null;
+    S.pass = res; S.sup = S.drive.sup; updateModel();
+    if (res.stopped) { setMsg("pmsg", `stopped after ${fmtN(res.done)} frames; Run pass resumes where it stopped`, "warn"); addLog("OBSERVE", `stopped at ${res.done}/${res.total}`); }
+    else {
+      setMsg("pmsg", `generation ${res.gen} · ${fmtN(res.done)} frames in ${fmtT(t)}`, "ok");
+      const same = res.rootMatchesPrior === true ? " · same root as the earlier run of this generation" : res.rootMatchesPrior === false ? " · DIFFERENT from the earlier root of this generation" : "";
+      setMsg("rmsg", `root(${res.gen}) ${res.root}${same}`, res.rootMatchesPrior === false ? "err" : "ok");
+      addLog("OBSERVE", `gen ${res.gen} root ${res.root} · ${(res.done / t).toFixed(1)} frames/s · disk ${fmtB(res.done * 2 * FRAME_BYTES / t)}/s · host link ${fmtB(res.host.linkBytes)} · storage link ${fmtB(res.storage.linkBytes)}`);
+    }
+  } catch (e) { live = false; setMsg("pmsg", "pass failed: " + e.message, "err"); addLog("EMIT", "pass failed: " + e.message); }
+  finally { setBusy(false); }
+}
+
+/* ---------- SSD-RAM ---------- */
+async function doRam() {
+  if (S.busy || !S.ram) return; setBusy(true);
+  const cachePages = Math.max(16, Math.round(Number($("in-cache").value) * MiB / PAGE)), logLines = Math.max(64, Math.round(Number($("in-log").value) * MiB / 2 / LINE));
+  const ops = Math.max(1000, Math.min(5e6, Number($("in-ops").value) | 0)), alpha = Number($("in-alpha").value), storePct = Math.max(0, Math.min(100, Number($("in-store").value) | 0));
+  const rows = []; const o = { ops, alpha, storePct, cachePages, logLines, seed: 1234 };
+  addLog("PLAN", `SSD-RAM on ns1 (${fmtB(S.sup.ns1_bytes)}): ${fmtN(ops)} ops, α ${alpha}, ${storePct} % stores; cache ${fmtN(cachePages)} pages, log 2 × ${fmtN(logLines)} lines.`);
+  try {
+    for (const mode of ["cxl", "bar"]) {
+      setMsg("ram-msg", `${mode === "cxl" ? "CXL-style" : "BAR-style"}: running…`);
+      const r = await S.ram.workload({ ...o, mode }, (p) => setMsg("ram-msg", `${mode === "cxl" ? "CXL-style" : "BAR-style"}: ${fmtN(p.ops)} / ${fmtN(ops)}`));
+      rows.push(r); S.ramResults = rows;
+      addLog("OBSERVE", `${mode}: AMAT ${(r.loopMs * 1000 / r.ops).toFixed(2)} µs/op, read errors ${r.readErrors}, read-back ${r.verified - r.verifyErrors}/${r.verified}`);
+      renderRam(rows);
+    }
+    const [c, b] = rows, sp = (b.loopMs / b.ops) / (c.loopMs / c.ops);
+    const allOk = rows.every((r) => !r.readErrors && !r.verifyErrors);
+    setMsg("ram-msg", `${allOk ? "every load and read-back correct" : "ERRORS found"} · CXL-style is ${sp.toFixed(1)}× faster per operation and writes ${(c.stores / Math.max(1, c.pagesWritten)).toFixed(1)}× fewer pages`, allOk ? "ok" : "err");
+  } catch (e) { setMsg("ram-msg", "SSD-RAM run failed: " + e.message, "err"); addLog("EMIT", e.message); }
+  finally { setBusy(false); }
+}
+function renderRam(rows) {
+  const head = ["mode", "µs / op", "log + cache hits", "page misses", "flash page writes", "page-write saving", "compaction", "loads checked", "read-back"];
+  table("ram-t", head, rows.map((r) => {
+    const hits = r.mode === "cxl" ? `${(100 * (r.logHits + r.cacheHits) / r.loads).toFixed(1)} %` : "uncached";
+    const writes = r.mode === "cxl" ? r.pagesWritten : r.devWrites, saving = r.mode === "cxl" ? `${(r.stores / Math.max(1, r.pagesWritten)).toFixed(1)}×` : "1× (one per store)";
+    return [r.mode === "cxl" ? "CXL-style" : "BAR-style", (r.loopMs * 1000 / r.ops).toFixed(2), hits, r.mode === "cxl" ? fmtN(r.misses) : fmtN(r.devReads) + " reads",
+      fmtN(writes), saving, r.mode === "cxl" ? `${r.compactions} × · ${r.compactMs.toFixed(0)} ms` : "—",
+      { text: `${fmtN(r.loads - r.readErrors)} / ${fmtN(r.loads)}`, cls: r.readErrors ? "bad-t" : "ok-t" }, { text: `${fmtN(r.verified - r.verifyErrors)} / ${fmtN(r.verified)}`, cls: r.verifyErrors ? "bad-t" : "ok-t" }];
+  }), [1, 3, 4]);
+}
+async function doBench() {
+  if (S.busy || !S.ram) return; setBusy(true);
+  try { const b = await S.ram.bench({ n: 4096 }); S.bench = b; updateModel();
+    setMsg("ram-msg", `ns1 random reads: 4 KiB page ${b.page4kUs.toFixed(1)} µs · 64 B line ${b.line64Us.toFixed(1)} µs (averages of ${fmtN(b.n)})`, "ok");
+    addLog("OBSERVE", `medium: 4 KiB ${b.page4kUs.toFixed(2)} µs, 64 B ${b.line64Us.toFixed(2)} µs`); }
+  catch (e) { setMsg("ram-msg", "measurement failed: " + e.message, "err"); }
+  finally { setBusy(false); }
+}
+
+/* ---------- verify ---------- */
+async function doVerify() {
+  if (S.busy || !S.drive) return; const eng = engineByName($("sel-vengine").value); if (!eng) return setMsg("vmsg", "choose an engine", "err");
+  setBusy(true); const rows = []; setMsg("vmsg", "recomputing…");
+  addLog("PLAN", `Verify ${$("in-samples").value} frames from seed on ${eng.label}.`);
+  try {
+    const v = await S.drive.verify({ engine: eng, samples: Math.max(1, Math.min(256, Number($("in-samples").value) | 0)), onEvent: (r) => { rows.push(r);
+      table("ver-t", ["frame", "gen", "written by", "recomputed on", "digest", "ms", "result"], rows.map((x) => [fmtN(x.f), String(x.gen), x.madeBy, x.checkedOn, { text: x.digest, cls: "mono" }, x.ms.toFixed(0), { text: x.ok ? "identical" : "DIFFERS", cls: x.ok ? "ok-t" : "bad-t" }]), [0, 1, 5]); } });
+    const allOk = v.rows.every((r) => r.ok) && v.rootOk !== false;
+    setMsg("vmsg", `${v.rows.filter((r) => r.ok).length} / ${v.rows.length} frames identical${v.rootOk === null ? "" : v.rootOk ? " · root re-derived from all records" : " · ROOT MISMATCH"}`, allOk ? "ok" : "err");
+    addLog("OBSERVE", `verify: ${v.rows.filter((r) => r.ok).length}/${v.rows.length} identical, root ${v.rootOk}`);
+  } catch (e) { setMsg("vmsg", "verify failed: " + e.message, "err"); addLog("EMIT", e.message); }
+  finally { setBusy(false); }
+}
+
+/* ---------- model ---------- */
+function initModel() {
+  const sel = $("lq-media"); for (const m of NOTE_MEDIA) { const o = document.createElement("option"); o.value = m.id; o.textContent = `${m.name} · ${m.latUs} µs`; sel.append(o); } sel.value = "tlc-load";
+  for (const id of ["lq-media", "lq-size", "lq-bw", "ans-s", "al-r"]) $(id).addEventListener("input", updateModel);
+  updateModel();
+}
+function updateModel() {
+  const sup = S.sup, cap = sup ? sup.capacity_bytes : capBytes(), plan = planCapacity(cap), scale = cap / 2 ** 41;
+  const nsRows = NOTE_NAMESPACES.map((n, i) => { const here = [plan.ns1, plan.ns2, plan.ns3 + plan.reserve][i];
+    return [n.ns, `${fmtN(n.gib)} GiB`, n.role, ["ns1.dat", "ch*.dat", "ch*.rec + reserve"][i], fmtB(here)]; });
+  table("ns-t", ["namespace", "note: 2 TiB", "role in the note", "here", `here: ${fmtB(cap)}`], nsRows, [1, 4]);
+  const m = NOTE_MEDIA.find((x) => x.id === $("lq-media").value), size = Number($("lq-size").value), bw = Number($("lq-bw").value);
+  $("lq-out").textContent = `Q = ${fmtN(Math.round(littleQ(bw, m.latUs, size)))} requests in flight`;
+  const here = [];
+  if (S.lastHostRead) here.push(`measured here, host path: L = ${(S.lastHostRead.L * 1e3).toFixed(2)} ms, T = ${S.lastHostRead.T.toFixed(1)} frame reads/s → Q = ${(S.lastHostRead.T * S.lastHostRead.L).toFixed(2)}`);
+  if (S.bench) here.push(`ns1 here: 4 KiB ${S.bench.page4kUs.toFixed(1)} µs → at 2 GB/s that needs Q = ${littleQ(2e9, S.bench.page4kUs, 4096).toFixed(1)}`);
+  $("lq-here").textContent = here.join(" · ") || "Run a host pass or Measure the medium to compare with this machine.";
+  const s = Math.max(2, Number($("ans-s").value) | 0); $("ans-out").textContent = `${fmtN(ansRatio(s))}× less host traffic`;
+  $("ans-here").textContent = S.lastRates.storageLink ? `measured here: the in-storage path moves ${fmtN(S.lastRates.storageLink)} B per frame to the page instead of ${fmtB(2 * FRAME_BYTES)}, ${fmtN(Math.round(2 * FRAME_BYTES / S.lastRates.storageLink))}× less` : "Run an in-storage pass to measure the same effect here.";
+  const r = Math.max(0.1, Number($("al-r").value)); $("al-out").textContent = `α* = ${(alphaStar(1, r) * 100).toFixed(1)} %`;
+  $("al-here").textContent = S.lastRates.host && S.lastRates.storagePerChannel && sup ? `here: host ${S.lastRates.host.toFixed(1)} frames/s, each in-storage channel ${S.lastRates.storagePerChannel.toFixed(1)} frames/s → give the host ${Math.max(1, Math.min(sup.channels - 1, Math.round(S.lastRates.host / S.lastRates.storagePerChannel)))} of ${sup.channels} channels` : "Run both paths once and the cooperative split is computed from their measured rates.";
+  void scale;
+}
+
+/* ---------- wiring ---------- */
+$("b-format").addEventListener("click", doFormat);
+$("b-erase").addEventListener("click", doErase);
+$("b-resume").addEventListener("click", doResume);
+$("b-max").addEventListener("click", () => { if (S.quota) { $("in-cap").value = String(S.quota.max / GiB); drawPlan(); updateModel(); } });
+$("in-cap").addEventListener("input", () => { drawPlan(); updateModel(); });
+$("b-persist").addEventListener("click", async () => { if (!navigator.storage?.persist) return setMsg("fmsg", "this browser cannot pin storage"); const ok = await navigator.storage.persist();
+  setMsg("fmsg", ok ? "the browser will keep this drive when the disk runs low" : "the browser declined to pin storage for this page", ok ? "ok" : "warn"); refreshQuota(); });
+document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+$("in-share").addEventListener("input", drawChans);
+$("b-pass").addEventListener("click", doPass);
+$("b-stop").addEventListener("click", () => {
+  if (S.formatSignal) { S.formatSignal.stopped = true; setMsg("fmsg", "stopping the format…", "warn"); return; }
+  if (S.drive) S.drive.stop(); setMsg("pmsg", "stopping after the frames in flight…", "warn"); });
+$("b-ram").addEventListener("click", doRam);
+$("b-bench").addEventListener("click", doBench);
+$("b-verify").addEventListener("click", doVerify);
+$("b-copylog").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("log").innerText); setMsg("pmsg", "log copied", "ok"); } catch { setMsg("pmsg", "copy blocked by the browser; select the log text instead", "warn"); } });
+
+(async function boot() {
+  $("ver").textContent = "v" + CONSOLE_VERSION; for (const id of BUSY) $(id).disabled = true;
+  const hw = navigator.hardwareConcurrency || 4, sel = $("in-ch");
+  for (let n = 1; n <= MAX_CHANNELS; n++) { const o = document.createElement("option"); o.value = String(n); o.textContent = String(n); sel.append(o); }
+  sel.value = String(Math.max(2, Math.min(MAX_CHANNELS, hw)));
+  setMode("storage"); initModel();
+  try {
+    MODULE = await WebAssembly.compile(b64(XPU_1T));
+    await startEngines();
+    S.opfs = await checkOpfs();
+    renderPills();
+    if (!S.opfs) { const f = $("fatal"); f.classList.remove("hidden"); f.textContent = "The drive cannot be created here: " + S.opfsWhy + ". The model and the engines still work."; setBusy(false); renderDrive(); return; }
+    S.sup = await ENV.readSuper();
+    if (S.sup && S.sup.format === SSD_FORMAT && S.sup.state === "ready") {
+      try { S.drive = await openDrive(ENV, MODULE, PROGS, RULE, S.sup); S.ram = await openRam(ENV, S.sup.ns1_bytes); addLog("OBSERVE", `opened drive: ${fmtN(S.sup.frames)} frames on ${S.sup.channels} channels`); }
+      catch (e) { setMsg("fmsg", "the saved drive could not be opened: " + e.message + " — erase it or format again", "err"); }
+    } else if (S.sup) setMsg("fmsg", "a format that did not finish is on disk: Resume format keeps the frames already written", "warn");
+    await refreshQuota();
+    if (S.sup) { $("in-cap").value = String(S.sup.capacity_bytes / GiB); $("in-ch").value = String(S.sup.channels); $("in-seed").value = String(S.sup.seed); $("in-dens").value = String(S.sup.density); $("in-s1").value = String(S.sup.steps[0]); $("in-s2").value = String(S.sup.steps[1]); }
+    else if (S.quota) $("in-cap").value = String(S.quota.max / GiB);
+    drawPlan(); setBusy(false); updateModel(); setMode(S.mode);
+    addLog("PLAN", `SSD-RAM-XPU console ${CONSOLE_VERSION}: engines ${S.engines.filter((e) => !e.unavailable).map((e) => e.label).join(", ")}; OPFS ${S.opfs ? "ready" : "off"}.`);
+  } catch (e) { const f = $("fatal"); f.classList.remove("hidden"); f.textContent = "Start-up failed: " + e.message; addLog("EMIT", e.message); }
+})();
+</script>
+
+</body>
+</html>

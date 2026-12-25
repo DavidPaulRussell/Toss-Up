@@ -1,0 +1,12 @@
+{
+ "format": "tu-relays/1",
+ "note": "Community relay list for TOSS UP netplay. Each relay is run by a volunteer with relay443.mjs --community. Players' games pick the fastest relay from this list when an invite carries none. Only inputs pass through relays (about 0.5 KB/s per player); relays never see accounts or chat. Update this file through a release; its SHA-256 is in SHA256SUMS.txt (signed).",
+ "updated": "2026-12-17",
+ "relays": [],
+ "example": { "name": "alice-eu-1", "operator": "Alice (github: alice)", "region": "eu-west", "wss": "wss://relay.alice.example:443/tu/ws", "wt": "https://relay.alice.example:443/tu/wt", "wtCert": null, "maxRooms": 200, "contact": "https://github.com/alice" },
+ "rendezvous": {
+  "tracker": ["wss://tracker.openwebtorrent.com", "wss://tracker.webtorrent.dev", "wss://tracker.btorrent.xyz", "wss://tracker.files.fm:7073/announce"],
+  "nostr": ["wss://relay.damus.io", "wss://nos.lol", "wss://relay.primal.net", "wss://nostr.mom", "wss://relay.nostr.band"],
+  "mqtt": ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt", "wss://broker.hivemq.com:8884/mqtt"]
+ }
+}

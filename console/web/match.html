@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<title>TOSS UP / QUALIA v1.0.0-MVP — Family Park</title>
+<style>
+@font-face { font-family: "Lilita One"; src: url("fonts/LilitaOne-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Baloo 2"; src: url("fonts/Baloo2-VariableFont_wght.ttf") format("truetype"); font-weight: 400 800; font-display: block; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { display: grid; place-items: center; }
+canvas { grid-area: 1 / 1; display: block; }
+#hud { cursor: crosshair; }
+</style></head><body>
+<canvas id="gl" width="1920" height="1080"></canvas><canvas id="hud" width="1920" height="1080" tabindex="0"></canvas>
+<script src="dmath.js"></script><script src="dmath-boot.js"></script>
+<script type="module" src="match.js"></script>
+</body></html>

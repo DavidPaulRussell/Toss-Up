@@ -1,0 +1,2151 @@
+{
+ "source": "Toss_Up_Qualia_v0.25.0.html CAST + FULL_CAST (views: 0 front, 1 side, 2 back, 3 action)",
+ "characters": [
+  {
+   "id": 1,
+   "name": "Pips",
+   "role": "Cover Mascot - All-Rounder",
+   "colors": [
+    "8551ba",
+    "b98ae0",
+    "8551ba"
+   ],
+   "accessory": "tuft",
+   "views": [
+    {
+     "file": "c01_v0.webp",
+     "w": 711,
+     "h": 822,
+     "sha256": "331f348619b5869d13313211c8da0d4388e90c93c3500907c96643a6d39f0e52"
+    },
+    {
+     "file": "c01_v1.webp",
+     "w": 384,
+     "h": 824,
+     "sha256": "652fc01e19ce73a8cd4788e51b2250bd8afb58ed66c558ac8a7311751eadff95"
+    },
+    {
+     "file": "c01_v2.webp",
+     "w": 693,
+     "h": 818,
+     "sha256": "2b385e3cbf4fd401e8a93f68bbf961f5c81623e4104d1d260e7963abdf6fec5f"
+    },
+    {
+     "file": "c01_v3.webp",
+     "w": 723,
+     "h": 823,
+     "sha256": "a6d8d6dc43c76652b283fe4be821c81ec77abeab9cd5f1062bf50d581f2bbf57"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Kip",
+   "role": "Cover Cast - Scout / Sprinter",
+   "colors": [
+    "f18a24",
+    "399acc",
+    "f5cfa3"
+   ],
+   "accessory": "tuft",
+   "views": [
+    {
+     "file": "c02_v0.webp",
+     "w": 714,
+     "h": 822,
+     "sha256": "67eb7efe50add7f98869ed01042c1e48aca20e41bbe6293f2515eade08600f58"
+    },
+    {
+     "file": "c02_v1.webp",
+     "w": 435,
+     "h": 820,
+     "sha256": "f1830b8388714be66637a7970cb57d813cd2c757b5bf93c878ddc683bf87faa2"
+    },
+    {
+     "file": "c02_v2.webp",
+     "w": 628,
+     "h": 819,
+     "sha256": "955c5068488110674cddbb7286563ee86a302113461ad6fb86200a94a3255f55"
+    },
+    {
+     "file": "c02_v3.webp",
+     "w": 749,
+     "h": 821,
+     "sha256": "d9fbb84c86113f38d884a90098c389d0b1fbe4a2de0aa9615104beaf5572dcf9"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Vibe",
+   "role": "Cover Cast - Trickster / Support",
+   "colors": [
+    "36bfc6",
+    "f6c149",
+    "39c5ce"
+   ],
+   "accessory": "headphones",
+   "views": [
+    {
+     "file": "c03_v0.webp",
+     "w": 648,
+     "h": 842,
+     "sha256": "10dabfdf4bbbe91d993847f488ce4294e5d95ae103dbe29f1eac43a96a48bf36"
+    },
+    {
+     "file": "c03_v1.webp",
+     "w": 403,
+     "h": 837,
+     "sha256": "fe95cc98d55679e2834d77757f976bd695c39a9c15bcb008d47f3b5b699d17b1"
+    },
+    {
+     "file": "c03_v2.webp",
+     "w": 686,
+     "h": 831,
+     "sha256": "c701bec76a90638d738c96749c2a3598f3de38c2aaf7c4cc3cc7fd5ed53e96e2"
+    },
+    {
+     "file": "c03_v3.webp",
+     "w": 681,
+     "h": 855,
+     "sha256": "844c18aa3e491e12919658e02630047332d64e3b6945b26f42f8d2b33beb1327"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Bolts",
+   "role": "Retro-Bot / Heavy-Hitter",
+   "colors": [
+    "88bc32",
+    "45515a",
+    "8bc33b"
+   ],
+   "accessory": "antenna",
+   "views": [
+    {
+     "file": "c04_v0.webp",
+     "w": 708,
+     "h": 853,
+     "sha256": "29c8373eff3e4e9eeb9118d96c2267a7f8aef36ffedfec6520bcf4406d7c9b92"
+    },
+    {
+     "file": "c04_v1.webp",
+     "w": 431,
+     "h": 853,
+     "sha256": "3a82c44d7925d9d99342bb8f2b1a3bf27297b6b839e45893a42859fa5eb5388d"
+    },
+    {
+     "file": "c04_v2.webp",
+     "w": 627,
+     "h": 849,
+     "sha256": "69eda038545d94d1d0dcfb9c5d878d7a83eee5c81ea32e5c1fae356976f81ede"
+    },
+    {
+     "file": "c04_v3.webp",
+     "w": 749,
+     "h": 853,
+     "sha256": "108991f2a6b3411d04b370be8b55d5e144a69ea5b743a8759469677c79206427"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Nova",
+   "role": "Astro-Explorer / Aerialist",
+   "colors": [
+    "f4f4e8",
+    "376cba",
+    "45bde6"
+   ],
+   "accessory": "astronaut",
+   "views": [
+    {
+     "file": "c05_v0.webp",
+     "w": 711,
+     "h": 817,
+     "sha256": "55cac0903e1ff5dcd06d6fed542faced7cbe42ac98d3f1bf9aa9493783d3ae26"
+    },
+    {
+     "file": "c05_v1.webp",
+     "w": 450,
+     "h": 817,
+     "sha256": "9256befb1f2cc37b8229415b72961b7221d2a693537083f5e97b407074229253"
+    },
+    {
+     "file": "c05_v2.webp",
+     "w": 625,
+     "h": 815,
+     "sha256": "b6fd8f10e0152518b6be761748947f729ffbaaf139f778b9c8dc144f21183842"
+    },
+    {
+     "file": "c05_v3.webp",
+     "w": 752,
+     "h": 825,
+     "sha256": "81e10430cdb0a912e59de3fc10f104cdba9e8f3c279c36604ebc5d4fa2314604"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Sir Bounce",
+   "role": "Toy Knight / Defender",
+   "colors": [
+    "b8b9b4",
+    "bd313b",
+    "f2c395"
+   ],
+   "accessory": "knight",
+   "views": [
+    {
+     "file": "c06_v0.webp",
+     "w": 711,
+     "h": 870,
+     "sha256": "2dc64e5cb6068a1a8369a4121a38f27a2a749859e31dda9e82e45934d79a44ab"
+    },
+    {
+     "file": "c06_v1.webp",
+     "w": 437,
+     "h": 870,
+     "sha256": "9667d3890e086cecbb218f6d7ae61c0a4625551a83f225e773d0bdb8e42149a6"
+    },
+    {
+     "file": "c06_v2.webp",
+     "w": 627,
+     "h": 866,
+     "sha256": "f19709e8439afd9451a8817446f5dc8637b1d57ce86eec1505c3d1af89f76ab2"
+    },
+    {
+     "file": "c06_v3.webp",
+     "w": 749,
+     "h": 869,
+     "sha256": "c9c59ad226890f74e154b2b248315ee423c2729113674d665df556299fba4017"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Buzzy",
+   "role": "Bumblebee / Buzz-Dasher",
+   "colors": [
+    "f6cc29",
+    "292d34",
+    "f8d74e"
+   ],
+   "accessory": "bee",
+   "views": [
+    {
+     "file": "c07_v0.webp",
+     "w": 643,
+     "h": 823,
+     "sha256": "2ec05d9282013b4158e87f94e646529e93c14d535b742562dedc6b537491d3f2"
+    },
+    {
+     "file": "c07_v1.webp",
+     "w": 514,
+     "h": 823,
+     "sha256": "f350ea7e6a774498df07e5740297c1db6bf0a0eb477f2c5415ca09bb6000eaf0"
+    },
+    {
+     "file": "c07_v2.webp",
+     "w": 625,
+     "h": 815,
+     "sha256": "ba30f1e3c59c31438f7c9d389537f9f7abf0721e50b3ed2a6af0fccd1f4b7673"
+    },
+    {
+     "file": "c07_v3.webp",
+     "w": 748,
+     "h": 848,
+     "sha256": "77d01ce6af687c62d60c94a481688999278d3ddf30fce7e6706e076cde48a7ce"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Lottie",
+   "role": "Axolotl / Slip-Skater",
+   "colors": [
+    "f398b3",
+    "51b9ad",
+    "f8a9be"
+   ],
+   "accessory": "gills",
+   "views": [
+    {
+     "file": "c08_v0.webp",
+     "w": 714,
+     "h": 800,
+     "sha256": "a20cb78f674b03fcf75a6a8ef7a4960702b29745cf7d3ce3cba359c835ba2a77"
+    },
+    {
+     "file": "c08_v1.webp",
+     "w": 442,
+     "h": 806,
+     "sha256": "e45e4964dff2c06943da04721f02c0fe8b2692385db8aa5771e0865cf9356de7"
+    },
+    {
+     "file": "c08_v2.webp",
+     "w": 697,
+     "h": 799,
+     "sha256": "f8e4f995391954a46cf0279243a1debcccc43ec1d6feaaf6d11440aead107ed4"
+    },
+    {
+     "file": "c08_v3.webp",
+     "w": 678,
+     "h": 828,
+     "sha256": "9879d7c2a90bf8c0a87f946420f8a788155930c00655482044fd3437111f4e9f"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Pippin",
+   "role": "Starry Wizard / Arcane Curve",
+   "colors": [
+    "45416f",
+    "d2ac3d",
+    "f2cda3"
+   ],
+   "accessory": "wizard",
+   "views": [
+    {
+     "file": "c09_v0.webp",
+     "w": 707,
+     "h": 829,
+     "sha256": "de82cb2ac70500a7ef06d129f22f623e9dc84c74de82b518c0038b8cdbdd2210"
+    },
+    {
+     "file": "c09_v1.webp",
+     "w": 499,
+     "h": 820,
+     "sha256": "c14d1e0d2ced7f9058a1c7fe5f9dc7f3d6f9f17e2c3054e3b29136d0c66c6a7d"
+    },
+    {
+     "file": "c09_v2.webp",
+     "w": 687,
+     "h": 825,
+     "sha256": "4f950478b6c33fc2ea88db21d734624167568db7bc0ab07495efeedbbada2c49"
+    },
+    {
+     "file": "c09_v3.webp",
+     "w": 681,
+     "h": 831,
+     "sha256": "78e250ccf0b5f00450ebe71e284c6ea208fc85a91331b4dc3560adcf832c9c48"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Chef Flip",
+   "role": "Pizza Chef / Spin-Tosser",
+   "colors": [
+    "f7e9d7",
+    "cb382c",
+    "e9b88f"
+   ],
+   "accessory": "chef",
+   "views": [
+    {
+     "file": "c10_v0.webp",
+     "w": 709,
+     "h": 881,
+     "sha256": "7fc495597cebcaa0994678f89110bebca874661fd2621c2ebcdcb6ede1558b4b"
+    },
+    {
+     "file": "c10_v1.webp",
+     "w": 445,
+     "h": 875,
+     "sha256": "144a0e08a8a5f17334593a19a3b0e74cab45ce2f0a9a7b61e8f435656f4586c9"
+    },
+    {
+     "file": "c10_v2.webp",
+     "w": 587,
+     "h": 874,
+     "sha256": "0d1b43b2331f3b13f4cb0e175e83d4618b117336445480259ab77e3cbd39c71c"
+    },
+    {
+     "file": "c10_v3.webp",
+     "w": 794,
+     "h": 887,
+     "sha256": "726fe399ce3da04a291bdd5cefeb8c04103912c6b3bdd8adef8821e9d4ef1eaf"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Captain Barnacle",
+   "role": "Pirate Captain / Swashbuckler",
+   "colors": [
+    "456e61",
+    "795132",
+    "e4ae79"
+   ],
+   "accessory": "pirate",
+   "views": [
+    {
+     "file": "c11_v0.webp",
+     "w": 711,
+     "h": 836,
+     "sha256": "c770fede241a575a5de41e17e29239e2effc5583915a8a13f6da8fabb30104a5"
+    },
+    {
+     "file": "c11_v1.webp",
+     "w": 445,
+     "h": 836,
+     "sha256": "ee20cbb7bea023af16603fb864f1819b2cd9136cbefdc4dea059e1a1e6932ab1"
+    },
+    {
+     "file": "c11_v2.webp",
+     "w": 624,
+     "h": 823,
+     "sha256": "acafd52f84bbf5ad5b4dc1fd2562aabb412d3c798a813defb278c0ecaf555235"
+    },
+    {
+     "file": "c11_v3.webp",
+     "w": 752,
+     "h": 854,
+     "sha256": "b39352b29eeada6edc4ce2e1f0e105f004cade901140a973b150b5e8b3f3fa8b"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Shiver",
+   "role": "Arctic Penguin / Belly-Slider",
+   "colors": [
+    "284965",
+    "45a6c4",
+    "f1f0ed"
+   ],
+   "accessory": "penguin",
+   "views": [
+    {
+     "file": "c12_v0.webp",
+     "w": 705,
+     "h": 823,
+     "sha256": "dca36a560006de0db6a2e59f495949f3c9280ceeebf7f8369e3e50d670ac6a30"
+    },
+    {
+     "file": "c12_v1.webp",
+     "w": 442,
+     "h": 819,
+     "sha256": "0041fd75085b2ad40a4c4c9ba1135f62eb0e580d7f5bc151a4b3aed9f5573243"
+    },
+    {
+     "file": "c12_v2.webp",
+     "w": 788,
+     "h": 819,
+     "sha256": "e99e460a263d07a0f7465b0416374e1e361823db9a656430a69bddfa6fdd7857"
+    },
+    {
+     "file": "c12_v3.webp",
+     "w": 585,
+     "h": 817,
+     "sha256": "f5909b638038354b4dd68f9da0b5ae86c27a492ea71f73bdc2150d5ed9af614c"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Sheriff Prickles",
+   "role": "Cactus Cowboy / Sharpshooter",
+   "colors": [
+    "80a044",
+    "b98a4b",
+    "94b44b"
+   ],
+   "accessory": "cowboy",
+   "views": [
+    {
+     "file": "c13_v0.webp",
+     "w": 711,
+     "h": 820,
+     "sha256": "8f14fc4d7e458db454823246ef35a59ce70c65c74b2ea0e27f324b1963bfc7ec"
+    },
+    {
+     "file": "c13_v1.webp",
+     "w": 486,
+     "h": 823,
+     "sha256": "b721163227008962c7ff0171693545e87a3555a5bf4c007f318a810fa9d8ca29"
+    },
+    {
+     "file": "c13_v2.webp",
+     "w": 692,
+     "h": 816,
+     "sha256": "882187ba277e4660453807158673b399ace5d0e7e4ec93661c67e6fb337e35c2"
+    },
+    {
+     "file": "c13_v3.webp",
+     "w": 677,
+     "h": 830,
+     "sha256": "f0ce5b88ac7b222120f9c12822b3733ca5cf085e7792c9f0e257048972a4b129"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Kage",
+   "role": "Stealth Ninja / Shadow Dasher",
+   "colors": [
+    "242a39",
+    "19a1bf",
+    "eac3a0"
+   ],
+   "accessory": "ninja",
+   "views": [
+    {
+     "file": "c14_v0.webp",
+     "w": 720,
+     "h": 744,
+     "sha256": "628859b072cb6ada0070fe2e992251ef1ed64ff0eca9169a8d2c91de6cf12e28"
+    },
+    {
+     "file": "c14_v1.webp",
+     "w": 444,
+     "h": 744,
+     "sha256": "1cd58fa310c9caed05ac7b0dd9d8c4ec14ca03a665f82dcd62d58fbffc290dc3"
+    },
+    {
+     "file": "c14_v2.webp",
+     "w": 627,
+     "h": 738,
+     "sha256": "b895ea124c8167251c2164c9e2cd1cae345ad66c0969b76d1085823294161eac"
+    },
+    {
+     "file": "c14_v3.webp",
+     "w": 752,
+     "h": 751,
+     "sha256": "26f12c1a354a830ee13a781e9a2342a0d86bcd3307e10fca276b25c9cb382306"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Scoops",
+   "role": "Sundae Swirl / Sweet Bouncer",
+   "colors": [
+    "f6e3cc",
+    "e7a5ae",
+    "f8e5d4"
+   ],
+   "accessory": "sundae",
+   "views": [
+    {
+     "file": "c15_v0.webp",
+     "w": 703,
+     "h": 885,
+     "sha256": "f7b7b7e6d492ebbaebf3f61fd2ac561b531af53012495c5cf673816d83402ff9"
+    },
+    {
+     "file": "c15_v1.webp",
+     "w": 444,
+     "h": 880,
+     "sha256": "57f6016c3f0256a0cc57c6bdd2a8fd1258f94b16d8791566e8fd90166214e96d"
+    },
+    {
+     "file": "c15_v2.webp",
+     "w": 627,
+     "h": 881,
+     "sha256": "2684cc6fab4697c5d66cadaf4305dd69db4d5e660096470c63203b33f6cfc06d"
+    },
+    {
+     "file": "c15_v3.webp",
+     "w": 749,
+     "h": 880,
+     "sha256": "2983287d6745422313755638cd38b09b6118d8124dd6214e534ee3650ff8d2bc"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Clank",
+   "role": "Deep-Sea Diver / Heavy Anchor",
+   "colors": [
+    "96653e",
+    "3e9f9b",
+    "e5ba87"
+   ],
+   "accessory": "diver",
+   "views": [
+    {
+     "file": "c16_v0.webp",
+     "w": 706,
+     "h": 822,
+     "sha256": "9e236571f65c1fc2c781314b10df0426bfaf1331b3f880c7408eb84c1a06bad8"
+    },
+    {
+     "file": "c16_v1.webp",
+     "w": 469,
+     "h": 820,
+     "sha256": "7145bd2c35fdb8252cce3636d484e7c0a9346a5bc6a62e30bbacf613b4461969"
+    },
+    {
+     "file": "c16_v2.webp",
+     "w": 625,
+     "h": 818,
+     "sha256": "9f661bfaa7fb2d063d317d68be0da94da4f9c29fe9a8e69e9460cb04884ad2b2"
+    },
+    {
+     "file": "c16_v3.webp",
+     "w": 749,
+     "h": 825,
+     "sha256": "7bd730c30cf3f71a36f1888129bfbb345c8cbfdeff1b12b089b871c08a2c37e6"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Chomp",
+   "role": "Toy Dinosaur / Stomp Brawler",
+   "colors": [
+    "299b83",
+    "e98a3a",
+    "56c3aa"
+   ],
+   "accessory": "dino",
+   "views": [
+    {
+     "file": "c17_v0.webp",
+     "w": 710,
+     "h": 819,
+     "sha256": "976955100b979422ab15b74113624e91da1253aa83139dd09c93b49f386e05f9"
+    },
+    {
+     "file": "c17_v1.webp",
+     "w": 459,
+     "h": 813,
+     "sha256": "c55d699af75eefdea85a996dd552a714334669e50070703fff6fc58f49c2a17e"
+    },
+    {
+     "file": "c17_v2.webp",
+     "w": 792,
+     "h": 832,
+     "sha256": "fa95bfe9e5992d567a21773160fb7e50c7fbbac2e85def2a50d4403412539407"
+    },
+    {
+     "file": "c17_v3.webp",
+     "w": 583,
+     "h": 821,
+     "sha256": "d2c3f4ddf276527a85d64277e3208d2530a9165953100be9020b57f5205fbbc4"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Wraps",
+   "role": "Ancient Mummy / Tether-Grabber",
+   "colors": [
+    "c8b898",
+    "519c96",
+    "e2ceb0"
+   ],
+   "accessory": "mummy",
+   "views": [
+    {
+     "file": "c18_v0.webp",
+     "w": 709,
+     "h": 752,
+     "sha256": "9707f9d62e0df91584a62b70aff877526cd8efdc95aa1511a13d97d977294936"
+    },
+    {
+     "file": "c18_v1.webp",
+     "w": 434,
+     "h": 753,
+     "sha256": "9ff69e2213fab090cf87501116da1aa047da5cd220a1c9d44312bae161a9d796"
+    },
+    {
+     "file": "c18_v2.webp",
+     "w": 788,
+     "h": 747,
+     "sha256": "d846fe399a58dde679bd0acaad46fa2dbc4d305ae4d679948e0dd7649a1c7204"
+    },
+    {
+     "file": "c18_v3.webp",
+     "w": 587,
+     "h": 760,
+     "sha256": "0c390054fc79cd62d52fbea77995e248660747b7d95360812d64fcb8602b7891"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Turbo",
+   "role": "Grand Prix Racer / Speedster",
+   "colors": [
+    "2e6eac",
+    "db3e36",
+    "f2c59a"
+   ],
+   "accessory": "racer",
+   "views": [
+    {
+     "file": "c19_v0.webp",
+     "w": 713,
+     "h": 799,
+     "sha256": "bfd0ef3ddd30da2bfcdf50dcece1fbdcf5ad1a3f1a0bccbd252ccccd60f91eb1"
+    },
+    {
+     "file": "c19_v1.webp",
+     "w": 420,
+     "h": 799,
+     "sha256": "d0edb455404ebafab40774c9ab07a15c9f26f9e6e538966bd6beea6363612445"
+    },
+    {
+     "file": "c19_v2.webp",
+     "w": 790,
+     "h": 795,
+     "sha256": "cfcb05c37971c50e686f6505ab39141d5e77d18c5add79bc16aaf2ea074833f2"
+    },
+    {
+     "file": "c19_v3.webp",
+     "w": 588,
+     "h": 811,
+     "sha256": "a81020c2e57c695c4d803508e58e38a75d9ce30a8d528bb8d80dd9d9befbd95b"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Bao",
+   "role": "Toy Panda / Kung-Fu Counter",
+   "colors": [
+    "f0eee4",
+    "367b68",
+    "f0eee4"
+   ],
+   "accessory": "panda",
+   "views": [
+    {
+     "file": "c20_v0.webp",
+     "w": 643,
+     "h": 772,
+     "sha256": "86f09702b78e0599fb7cbe60f8c73e847ad8fce362b027c775b06d8259372e92"
+    },
+    {
+     "file": "c20_v1.webp",
+     "w": 540,
+     "h": 780,
+     "sha256": "a904f1088ec3174c321935fc862e97041aa96091c7018ddbc659300ecbe18728"
+    },
+    {
+     "file": "c20_v2.webp",
+     "w": 786,
+     "h": 766,
+     "sha256": "a95ba82019caf2141b579abd989a2d0bba4c9d27742ddd2bc4e75068f04510e0"
+    },
+    {
+     "file": "c20_v3.webp",
+     "w": 586,
+     "h": 795,
+     "sha256": "e02290fd6172ae61ab336f94073e2b104d64f0a2c5e7a21df9f67d1ca49153fc"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Zorp",
+   "role": "Three-Eyed Alien / Grav-Hopper",
+   "colors": [
+    "b73cad",
+    "e8d94c",
+    "ce65ca"
+   ],
+   "accessory": "alien",
+   "views": [
+    {
+     "file": "c21_v0.webp",
+     "w": 637,
+     "h": 833,
+     "sha256": "aa363e1db14088962ed4c44bc30bfef12366b50a60ab503bef3f9669d37e0ca2"
+    },
+    {
+     "file": "c21_v1.webp",
+     "w": 515,
+     "h": 834,
+     "sha256": "f230bd4b79939d5366f0e53b21024a5170e701929cb11d2d87b522e2ea2dd2bc"
+    },
+    {
+     "file": "c21_v2.webp",
+     "w": 625,
+     "h": 829,
+     "sha256": "08c486650a0b45af7e6953fe081cbf003258b464efd7bf467cb6ae4d5b9c653b"
+    },
+    {
+     "file": "c21_v3.webp",
+     "w": 748,
+     "h": 856,
+     "sha256": "2283cf51b2040870dba6e1aa914a7f7f403dac58ea6135e5303069a0e468c9e3"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "name": "Blaze",
+   "role": "Toy Firefighter / Rescue Striker",
+   "colors": [
+    "ca3735",
+    "e3bf36",
+    "e8ba8c"
+   ],
+   "accessory": "firefighter",
+   "views": [
+    {
+     "file": "c22_v0.webp",
+     "w": 713,
+     "h": 822,
+     "sha256": "bd39e38241465b8a047990b03e6a47a058ffa9cd79d92e761b741306eb46c51f"
+    },
+    {
+     "file": "c22_v1.webp",
+     "w": 465,
+     "h": 817,
+     "sha256": "29cc67d528459f532dbc944a622f9717ae1cbda2f220edb9fdc458bb36c229e3"
+    },
+    {
+     "file": "c22_v2.webp",
+     "w": 788,
+     "h": 816,
+     "sha256": "4e8f362cb58854245d5b0b157ab6a474f8eafde669a24b152ce59863867a6dec"
+    },
+    {
+     "file": "c22_v3.webp",
+     "w": 587,
+     "h": 833,
+     "sha256": "d9486c368c49863c372b06d8981078b0a70544af6dc1d9cba9cbeee630b9c5f8"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "name": "Professor Hoot",
+   "role": "Scholar Owl / Precision Tactician",
+   "colors": [
+    "9f6a43",
+    "356f48",
+    "e0b57f"
+   ],
+   "accessory": "owl",
+   "views": [
+    {
+     "file": "c23_v0.webp",
+     "w": 711,
+     "h": 790,
+     "sha256": "4c2d9df23d610cd1b17d894dc116fd79ae6b2715bd3127436d142c1964732d4b"
+    },
+    {
+     "file": "c23_v1.webp",
+     "w": 453,
+     "h": 796,
+     "sha256": "2a9ef74db7f978cb8cbce6c691cfbad51b393d5f3ea1d99664edb2a36b8daec4"
+    },
+    {
+     "file": "c23_v2.webp",
+     "w": 625,
+     "h": 787,
+     "sha256": "ecce7b3e07102ca75cf96c1a7f54705409c84ef25e55a7e8df15b1d3772db76a"
+    },
+    {
+     "file": "c23_v3.webp",
+     "w": 750,
+     "h": 812,
+     "sha256": "141281d6df097bd06c6c6e6de1e31e36677b530c5e435eff81fe4700163ebd2b"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "name": "El Rebote",
+   "role": "Luchador Champion / Power Grappler",
+   "colors": [
+    "23a6bc",
+    "dd4391",
+    "ecd09c"
+   ],
+   "accessory": "lucha",
+   "views": [
+    {
+     "file": "c24_v0.webp",
+     "w": 712,
+     "h": 742,
+     "sha256": "c81f3f6164e484bfc492058943493967517357077b9088808bc22e064528c46d"
+    },
+    {
+     "file": "c24_v1.webp",
+     "w": 426,
+     "h": 742,
+     "sha256": "dd81a1b5428e650d23a166013a0866b8f783c057df8eb588cd42661be4cf31d0"
+    },
+    {
+     "file": "c24_v2.webp",
+     "w": 628,
+     "h": 741,
+     "sha256": "49f7a7f92957263ab0b5d936dc92facd22abe1631e149cf94a1b9a1625b57408"
+    },
+    {
+     "file": "c24_v3.webp",
+     "w": 752,
+     "h": 749,
+     "sha256": "c38a7cfecfb76f832855dad536aa09590d70bd25cc3512feea43b3b8d92ddf88"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Toady",
+   "role": "Toadstool Sprite / Spring-Cap",
+   "colors": [
+    "c93d3b",
+    "779248",
+    "f0dfbd"
+   ],
+   "accessory": "mushroom",
+   "views": [
+    {
+     "file": "c25_v0.webp",
+     "w": 699,
+     "h": 823,
+     "sha256": "58c2ffbe03a8bebabbfae3910204d387b5167260eb945ac50f3abb4764a091b1"
+    },
+    {
+     "file": "c25_v1.webp",
+     "w": 513,
+     "h": 820,
+     "sha256": "2cfd90a5cd404a6b411a71d2d1b9197119abd7e7c2e29c9ee3cc38e9d7caa44d"
+    },
+    {
+     "file": "c25_v2.webp",
+     "w": 625,
+     "h": 819,
+     "sha256": "40db7c01e4c149890191aa674b5742a0e8e85e9ad7251df7939c3e77c53d68d7"
+    },
+    {
+     "file": "c25_v3.webp",
+     "w": 750,
+     "h": 829,
+     "sha256": "23933438e46f4f5c7044b5425d36e7aa28e20f03045e3296dc461f5c008679e0"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Finny",
+   "role": "Shark Surfer / Wave Carve",
+   "colors": [
+    "338fc0",
+    "ef9270",
+    "9ed9e7"
+   ],
+   "accessory": "shark",
+   "views": [
+    {
+     "file": "c26_v0.webp",
+     "w": 711,
+     "h": 821,
+     "sha256": "6c8de4f23095525dc2dec07b3ff1722527b4d824a4debef63b74ebbf234f94db"
+    },
+    {
+     "file": "c26_v1.webp",
+     "w": 462,
+     "h": 822,
+     "sha256": "1f653ae2852d4ee02ca64d4c8e4ff14ce1ad1ec82f2295f89da459d79c3e7e71"
+    },
+    {
+     "file": "c26_v2.webp",
+     "w": 795,
+     "h": 819,
+     "sha256": "64df3b699ab6edddb5e4e3c9e1d552fa0164678529d44d505ee19db6db40a58d"
+    },
+    {
+     "file": "c26_v3.webp",
+     "w": 580,
+     "h": 819,
+     "sha256": "fcee7fc8a9678c3788ba9464a216167cf7984d4760c30883200c9d63edb25fa4"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Patch",
+   "role": "Harvest Pumpkin / Scarecrow Bouncer",
+   "colors": [
+    "ed8b25",
+    "668d37",
+    "f2ab47"
+   ],
+   "accessory": "pumpkin",
+   "views": [
+    {
+     "file": "c27_v0.webp",
+     "w": 640,
+     "h": 822,
+     "sha256": "ef5703878af3ef12089f84fd855ad466ef636d798e288c61a3e09069dadc9efe"
+    },
+    {
+     "file": "c27_v1.webp",
+     "w": 513,
+     "h": 820,
+     "sha256": "3d6875e5222555beb4230a22a0fc25a1e4827ceaf39830987aca20c0a360542e"
+    },
+    {
+     "file": "c27_v2.webp",
+     "w": 791,
+     "h": 816,
+     "sha256": "8c14f27366679d422dc6e4d883afd820cec08edbc99acb791a5c3c5fed6b3b6d"
+    },
+    {
+     "file": "c27_v3.webp",
+     "w": 585,
+     "h": 820,
+     "sha256": "12d2d7fe21d2f5895e6922605de0ddbf60e304a53d7a6bf4fc313ae06dc55ce7"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "name": "Starlight",
+   "role": "Toy Unicorn / Prance Dasher",
+   "colors": [
+    "f6eee8",
+    "cfa5db",
+    "f8eee8"
+   ],
+   "accessory": "unicorn",
+   "views": [
+    {
+     "file": "c28_v0.webp",
+     "w": 698,
+     "h": 848,
+     "sha256": "3fed27f3f2dd91f5566bc395c7b855e4bcaa8446b5cdaf98f2d7fc33dc146cff"
+    },
+    {
+     "file": "c28_v1.webp",
+     "w": 438,
+     "h": 846,
+     "sha256": "916b7815cdfc3fb9905b9a97c9abc43b1feeaf1debc6860f01851e8c4fe844e4"
+    },
+    {
+     "file": "c28_v2.webp",
+     "w": 693,
+     "h": 857,
+     "sha256": "760b1268d4c5d916f18a17a78a7c7d2483b4bd22657749bc87fc67c9646cf585"
+    },
+    {
+     "file": "c28_v3.webp",
+     "w": 680,
+     "h": 857,
+     "sha256": "24787adea6e84ff08c1a66aa52c0d86b42c145bbebd59d31435c799b001b412c"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "name": "Tick Tock",
+   "role": "Clockwork Inventor / Wind-Up Sprinter",
+   "colors": [
+    "7d343b",
+    "b98d43",
+    "e8d0b1"
+   ],
+   "accessory": "tophat",
+   "views": [
+    {
+     "file": "c29_v0.webp",
+     "w": 768,
+     "h": 872,
+     "sha256": "742b8c662e671592b9a9c56960250b55a6d271dd0de0359e25fd2d73ab098ae3"
+    },
+    {
+     "file": "c29_v1.webp",
+     "w": 396,
+     "h": 868,
+     "sha256": "aa24206196bd0072b2f960d89e1cb5e4accb1cd5fd7cb3e29980393bfd8c093f"
+    },
+    {
+     "file": "c29_v2.webp",
+     "w": 625,
+     "h": 867,
+     "sha256": "68b9691046533a5eff5bc7c01790e254b68fc7d44346e150184d98d9929d7382"
+    },
+    {
+     "file": "c29_v3.webp",
+     "w": 750,
+     "h": 863,
+     "sha256": "9a48e775b96f4be65c22720cc38dacb35e02fbf34e428329604378ba913f590c"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "name": "Cinder",
+   "role": "Volcano Magma Golem / Eruption Heavy",
+   "colors": [
+    "34343b",
+    "f28a29",
+    "555159"
+   ],
+   "accessory": "magma",
+   "views": [
+    {
+     "file": "c30_v0.webp",
+     "w": 708,
+     "h": 895,
+     "sha256": "abd9c57a85ce507573b70d59eef79bd5df6b6427bb51482c69779a96d02ae977"
+    },
+    {
+     "file": "c30_v1.webp",
+     "w": 383,
+     "h": 895,
+     "sha256": "78482278cd17213316f87e5ed953e929b222558c679f32259972b46b335bc987"
+    },
+    {
+     "file": "c30_v2.webp",
+     "w": 625,
+     "h": 891,
+     "sha256": "a30bbf4a9c09b148706042e58bd9412ac8b7d0ef4261df10f63c8fce076f56d1"
+    },
+    {
+     "file": "c30_v3.webp",
+     "w": 748,
+     "h": 897,
+     "sha256": "12ef55d63a85b72991604156a922967be31446ce0e7a74e379d6e451fe331f8a"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "name": "Prince Ribbit",
+   "role": "Frog Prince / Leap-Catcher",
+   "colors": [
+    "91bd3c",
+    "e6bc43",
+    "a9cc4c"
+   ],
+   "accessory": "frog",
+   "views": [
+    {
+     "file": "c31_v0.webp",
+     "w": 708,
+     "h": 823,
+     "sha256": "c85e85c45c9e8b738cea4df8bd42f1c2cfd4b60cb13c4468aa6c482cdbc6e9b9"
+    },
+    {
+     "file": "c31_v1.webp",
+     "w": 451,
+     "h": 827,
+     "sha256": "88171ffcf7a06426de3cee1eefc2daeab8dda2f75c7fd26eca3079093be75181"
+    },
+    {
+     "file": "c31_v2.webp",
+     "w": 628,
+     "h": 821,
+     "sha256": "30bdb5be37208c76a71b3fdc6de1eef2e449fde1a24af5d1c78602f0d851d0f8"
+    },
+    {
+     "file": "c31_v3.webp",
+     "w": 748,
+     "h": 821,
+     "sha256": "c349e9d855dddd6bf06a582b2c6b4f8404b1a3a05288951709066b49e612febd"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "name": "Groove",
+   "role": "Disco Ball / Funk Spinner",
+   "colors": [
+    "c7c7cc",
+    "9c61ba",
+    "e8ccd9"
+   ],
+   "accessory": "disco",
+   "views": [
+    {
+     "file": "c32_v0.webp",
+     "w": 673,
+     "h": 741,
+     "sha256": "05cdafa4885e6d321d8a1ab890e57fe130eb9139f3747130a71fe3cf81a029a8"
+    },
+    {
+     "file": "c32_v1.webp",
+     "w": 422,
+     "h": 741,
+     "sha256": "53b44e703a6001fecfda8bb8beebb6a76cdee290f44a7a7858a2da554cec8b49"
+    },
+    {
+     "file": "c32_v2.webp",
+     "w": 787,
+     "h": 737,
+     "sha256": "02e905e13382cb99a45f71723ff2788a9f9818d3f24d427f2016d82e3e6d6695"
+    },
+    {
+     "file": "c32_v3.webp",
+     "w": 506,
+     "h": 746,
+     "sha256": "a80a1527e36d346c9bde80a76df218b2fcc72a3b7cc4baad2d3306c9b0fd8a1d"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "name": "Maple",
+   "role": "Forest Fox / Ranger Archer",
+   "colors": [
+    "c98149",
+    "597850",
+    "f4dfb7"
+   ],
+   "accessory": "fox",
+   "views": [
+    {
+     "file": "c33_v0.webp",
+     "w": 645,
+     "h": 831,
+     "sha256": "fec180342f2e2b810a61808a5441496339cf76b686fb7dc498d2ea63baaecd47"
+    },
+    {
+     "file": "c33_v1.webp",
+     "w": 558,
+     "h": 830,
+     "sha256": "9addcf95f2971bace64a4dc6dc4851ed51a04051ed6c6702384960cf881b967e"
+    },
+    {
+     "file": "c33_v2.webp",
+     "w": 784,
+     "h": 836,
+     "sha256": "973a08239844f79add86e192010231664dfb69d20c3f231c155d2972f98b532a"
+    },
+    {
+     "file": "c33_v3.webp",
+     "w": 592,
+     "h": 841,
+     "sha256": "87ae4065daad80be7a9d4c7b165b5c33be36a93f721c97f64c8851f590dec687"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "name": "Pop",
+   "role": "Vintage Gumball Machine / Ricochet Scatter",
+   "colors": [
+    "c83b39",
+    "69b9df",
+    "e8e8df"
+   ],
+   "accessory": "gumball",
+   "views": [
+    {
+     "file": "c34_v0.webp",
+     "w": 706,
+     "h": 819,
+     "sha256": "05ce2786c0b9397abafd06765edce43fb8584362ce555208b567224b88d13951"
+    },
+    {
+     "file": "c34_v1.webp",
+     "w": 394,
+     "h": 821,
+     "sha256": "737839d6a8c9102f780f1e7f591d2b7a72cac2d28e10ea977dd8e6c9e1749553"
+    },
+    {
+     "file": "c34_v2.webp",
+     "w": 688,
+     "h": 815,
+     "sha256": "a42fb804ca7b8c4ce125f87a99e58fd0f7a7b1ef10c5af848b185dd726abaf4b"
+    },
+    {
+     "file": "c34_v3.webp",
+     "w": 679,
+     "h": 823,
+     "sha256": "084c572c65f4a6cf86a9eb990aa91855db774f5219bf47624938372dbf46c0d6"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "name": "Flurry",
+   "role": "Snow Yeti / Alpine Carver",
+   "colors": [
+    "b1dbe7",
+    "8d66b0",
+    "e3eff2"
+   ],
+   "accessory": "yeti",
+   "views": [
+    {
+     "file": "c35_v0.webp",
+     "w": 709,
+     "h": 822,
+     "sha256": "a221c2e13926c546e525e3a866ef5df5b7f4a0f7b69da30c048000147ac78b5e"
+    },
+    {
+     "file": "c35_v1.webp",
+     "w": 449,
+     "h": 822,
+     "sha256": "c00be66adda7f7357a207a27c9e913bff8bc89df9138ba183e462dc59a6180e6"
+    },
+    {
+     "file": "c35_v2.webp",
+     "w": 794,
+     "h": 815,
+     "sha256": "e28d7534a01bbd145cfd4ea25b047b31d551fb9d7d30a02f0b2afaf2d87f6dd6"
+    },
+    {
+     "file": "c35_v3.webp",
+     "w": 581,
+     "h": 838,
+     "sha256": "c2863967413ab285abfdf76af5adabd13ae748bf8a0c02761640626a68f1b7e8"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "name": "Inspector Clues",
+   "role": "Sleuth Detective / Anticipator",
+   "colors": [
+    "ad9871",
+    "725d43",
+    "e7bd94"
+   ],
+   "accessory": "detective",
+   "views": [
+    {
+     "file": "c36_v0.webp",
+     "w": 711,
+     "h": 823,
+     "sha256": "9e650d874c0bac5916f108a045bf889ad0d70ad50f2c79fb5890891511559f18"
+    },
+    {
+     "file": "c36_v1.webp",
+     "w": 475,
+     "h": 823,
+     "sha256": "affa4e6e763c7faba2b5decdb1a632e75afc9d4f95867e396d0b332e9d3d23f8"
+    },
+    {
+     "file": "c36_v2.webp",
+     "w": 622,
+     "h": 819,
+     "sha256": "1eb5a0ce09c086f639237d7858b6a5fa5f778c5c74085319372fe0e8cc992189"
+    },
+    {
+     "file": "c36_v3.webp",
+     "w": 753,
+     "h": 842,
+     "sha256": "4823111e883db5dc95e52b46bd060c82e5e5c94f16c3bef03934877ddb64d72b"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "name": "Aloha",
+   "role": "Tropical Pineapple / Island Strummer",
+   "colors": [
+    "e1ab2d",
+    "499d6a",
+    "f4c44e"
+   ],
+   "accessory": "pineapple",
+   "views": [
+    {
+     "file": "c37_v0.webp",
+     "w": 708,
+     "h": 924,
+     "sha256": "675272950027330c396a0b2c24ac9b5b0060014a938236262ffdeaa11966b47f"
+    },
+    {
+     "file": "c37_v1.webp",
+     "w": 458,
+     "h": 903,
+     "sha256": "9c3be2b6a51530f9fe345f6ae2d7793f8867d1bc2877a04dd3745d6830ae9500"
+    },
+    {
+     "file": "c37_v2.webp",
+     "w": 692,
+     "h": 905,
+     "sha256": "9e752a31e486e4e90e734447436f38527e20faf9f1921f0ff0c3f1ca699c30bf"
+    },
+    {
+     "file": "c37_v3.webp",
+     "w": 632,
+     "h": 930,
+     "sha256": "c252a2c071ff2ff2659cacc2787b4a31ab5a398916ea2c26f3bfa033428ce60a"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "name": "Count Fang",
+   "role": "Friendly Vampire / Night Glider",
+   "colors": [
+    "38283e",
+    "9d304a",
+    "e8dbe2"
+   ],
+   "accessory": "vampire",
+   "views": [
+    {
+     "file": "c38_v0.webp",
+     "w": 707,
+     "h": 770,
+     "sha256": "2f86d3907d17d3ec6e3fa19e7796fca09da917cd2536dd65747e985f520d2036"
+    },
+    {
+     "file": "c38_v1.webp",
+     "w": 432,
+     "h": 769,
+     "sha256": "f61e8a281155e1062ffb10f022426c1aa1f0230f86c022cbacda279e8bc96184"
+    },
+    {
+     "file": "c38_v2.webp",
+     "w": 688,
+     "h": 770,
+     "sha256": "f69314ce83e5a330309e632ae612bc7704bfc216e0cc0ed616736566df7a09e3"
+    },
+    {
+     "file": "c38_v3.webp",
+     "w": 679,
+     "h": 776,
+     "sha256": "25f6ea6a30264a7aab34a04e2062dbe8ccc15b126b641dcb7396628bae59a394"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "name": "Dozer",
+   "role": "Construction Builder / Heavy Setter",
+   "colors": [
+    "daaa27",
+    "386c91",
+    "eab98e"
+   ],
+   "accessory": "builder",
+   "views": [
+    {
+     "file": "c39_v0.webp",
+     "w": 707,
+     "h": 823,
+     "sha256": "4cd6e3e5d064fa920d7a75713a8032776d69df29ec0dac14841acfa3a9750380"
+    },
+    {
+     "file": "c39_v1.webp",
+     "w": 473,
+     "h": 820,
+     "sha256": "277f8f5ce232f35b75135af808c31d29bda3e6a6948b0e003382eeb0b5c02031"
+    },
+    {
+     "file": "c39_v2.webp",
+     "w": 621,
+     "h": 819,
+     "sha256": "1fbd603f67da76380bf124a6a69a87e6f13e5137ff3f3aac7f8a7f01570a4de5"
+    },
+    {
+     "file": "c39_v3.webp",
+     "w": 755,
+     "h": 832,
+     "sha256": "a5eb9ea72446bb3674f5f15963e2c391c6a0fe6c428c6c64eca961208337b82a"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "name": "Maki",
+   "role": "Sushi Nigiri / Quick-Chop Striker",
+   "colors": [
+    "f0e6d1",
+    "cf6555",
+    "fcf1df"
+   ],
+   "accessory": "sushi",
+   "views": [
+    {
+     "file": "c40_v0.webp",
+     "w": 656,
+     "h": 816,
+     "sha256": "376c4eb04ddbc3abaa406564386c6cffc83a5243654682141d3e9a4e52493a52"
+    },
+    {
+     "file": "c40_v1.webp",
+     "w": 494,
+     "h": 816,
+     "sha256": "eef7aaf1326466ddc1e31e6a1027114d38b63ebdce83d5642dcb36a9458379a0"
+    },
+    {
+     "file": "c40_v2.webp",
+     "w": 688,
+     "h": 812,
+     "sha256": "407bce8dd001977d9d9d936fff0ff1ff681bb6cbece07021853557ade7838982"
+    },
+    {
+     "file": "c40_v3.webp",
+     "w": 680,
+     "h": 815,
+     "sha256": "8047c0f2d6848330de5982264c435bfe6fa870337569e771c5ce148a62749c68"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "name": "Nimby",
+   "role": "Weather Cloud Sprite / Gust Floater",
+   "colors": [
+    "e3ebee",
+    "53a6cc",
+    "f6f8f6"
+   ],
+   "accessory": "cloud",
+   "views": [
+    {
+     "file": "c41_v0.webp",
+     "w": 711,
+     "h": 823,
+     "sha256": "341d0dafda016eddb717330ccba7891ecaba3fbbfba7c05d39cb07bf9057575b"
+    },
+    {
+     "file": "c41_v1.webp",
+     "w": 497,
+     "h": 817,
+     "sha256": "4dd6a5385c26fae8375eace4ff3b86e8e168ad1c6783bd1cc0dfab9f6e238a6d"
+    },
+    {
+     "file": "c41_v2.webp",
+     "w": 787,
+     "h": 816,
+     "sha256": "16c85a74121d31f9ee68cc2aa20c2edf2ce775fa1243083392c2bcd5105f62d2"
+    },
+    {
+     "file": "c41_v3.webp",
+     "w": 589,
+     "h": 820,
+     "sha256": "d9845e9beb26a8ce65d308bf9a57c764523d061265af30676fe6e61c7d1cb997"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "name": "Bitzy",
+   "role": "Retro Console Bot / 8-Bit Glitcher",
+   "colors": [
+    "c2c6c3",
+    "9067b2",
+    "64d4ce"
+   ],
+   "accessory": "console",
+   "views": [
+    {
+     "file": "c42_v0.webp",
+     "w": 707,
+     "h": 822,
+     "sha256": "9d1a61399be178cd6b38db26590a011bda7e716a95ebf7b51f5939e5d091a81f"
+    },
+    {
+     "file": "c42_v1.webp",
+     "w": 422,
+     "h": 825,
+     "sha256": "f3fb886bb2d725a5dcc8cb743aa6fa30550f9bdb390bb10c866e9186d25a83c6"
+    },
+    {
+     "file": "c42_v2.webp",
+     "w": 625,
+     "h": 818,
+     "sha256": "24c97325d339c34ba446fc6fb34294fce6b889f00a938457781592a34afaa701"
+    },
+    {
+     "file": "c42_v3.webp",
+     "w": 748,
+     "h": 821,
+     "sha256": "a092280e3da4ea5a18afc8d296187f267c535c0a6f8c166bd276d308db172a81"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "name": "Bjorn",
+   "role": "Norse Viking / Shield Charger",
+   "colors": [
+    "8d6d4d",
+    "4c7379",
+    "e8b689"
+   ],
+   "accessory": "viking",
+   "views": [
+    {
+     "file": "c43_v0.webp",
+     "w": 711,
+     "h": 822,
+     "sha256": "1fade40046e93f3e623e7a2d945908ad88b55047f6f104e9ac6e182945a1defb"
+    },
+    {
+     "file": "c43_v1.webp",
+     "w": 448,
+     "h": 825,
+     "sha256": "c360f314ead5a70cd496411c6d48abfce5244e6ddb3cd7c70a802adde61200f7"
+    },
+    {
+     "file": "c43_v2.webp",
+     "w": 787,
+     "h": 816,
+     "sha256": "eaea0e50a308d7433706b9fc3ffb9fdddfb5c5e44779aec10ad929374c717fd3"
+    },
+    {
+     "file": "c43_v3.webp",
+     "w": 589,
+     "h": 834,
+     "sha256": "2cc99ea3de7f753b064eb836747e28ea5bcbd0b25788b77cca4be9dcd54378cd"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "name": "Dab",
+   "role": "Toy Painter / Splash Trickster",
+   "colors": [
+    "326daa",
+    "dc5653",
+    "ecc49f"
+   ],
+   "accessory": "painter",
+   "views": [
+    {
+     "file": "c44_v0.webp",
+     "w": 710,
+     "h": 822,
+     "sha256": "08eaf24a2a1c382a8b13b115fd727dc6b66ade6823f1cd4538b0dfc2bfdbf821"
+    },
+    {
+     "file": "c44_v1.webp",
+     "w": 434,
+     "h": 820,
+     "sha256": "8a72c213e084e08f76d8836486ff55fef556f615ebb145954ad94b7c559fcac6"
+    },
+    {
+     "file": "c44_v2.webp",
+     "w": 625,
+     "h": 816,
+     "sha256": "519b04a3d91fa5381abb27091fd663151bb16cd6bf394a8b5acc9812ee3a1fe8"
+    },
+    {
+     "file": "c44_v3.webp",
+     "w": 750,
+     "h": 821,
+     "sha256": "d07d6dc3cbb3536dc833c271580092edc1deb538a1fef386e47e9e8de0c79d94"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "name": "Leo",
+   "role": "Savanna Lion / Pounce Striker",
+   "colors": [
+    "b8783a",
+    "4e9b67",
+    "f4cc86"
+   ],
+   "accessory": "lion",
+   "views": [
+    {
+     "file": "c45_v0.webp",
+     "w": 711,
+     "h": 789,
+     "sha256": "c7595348bb306308b2d072081658a94e6521936ea27b524ea485e4bcb0464bcc"
+    },
+    {
+     "file": "c45_v1.webp",
+     "w": 473,
+     "h": 792,
+     "sha256": "519aad1dbd330b123f0c4609642913abfc73f13f5b1916863d3e24af6a211037"
+    },
+    {
+     "file": "c45_v2.webp",
+     "w": 627,
+     "h": 792,
+     "sha256": "0ec40e1c836d93a44f4efa12e3e113983d609979d9fdef46c0f50f1423326546"
+    },
+    {
+     "file": "c45_v3.webp",
+     "w": 749,
+     "h": 797,
+     "sha256": "630c3ad438f1832fad01b122ed390447e8fd02a96125b74214b88ce2bb4fe0cf"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "name": "Squish",
+   "role": "Reef Octopus / Suction Catcher",
+   "colors": [
+    "b946a7",
+    "e9a642",
+    "c564b5"
+   ],
+   "accessory": "octopus",
+   "views": [
+    {
+     "file": "c46_v0.webp",
+     "w": 711,
+     "h": 822,
+     "sha256": "8454905439f0abc3f3be4bafb4995beb96210aed2b2e2dc32b8753db780a08d0"
+    },
+    {
+     "file": "c46_v1.webp",
+     "w": 458,
+     "h": 823,
+     "sha256": "8f8d95301df239caff2ce20654006035a35de1c3829776a569bd8f87582a7f09"
+    },
+    {
+     "file": "c46_v2.webp",
+     "w": 625,
+     "h": 819,
+     "sha256": "7b54f535d6368e482a868c57c17575416894eb97c7f4cebe43b14ebdcb5325cd"
+    },
+    {
+     "file": "c46_v3.webp",
+     "w": 750,
+     "h": 830,
+     "sha256": "63ee0fe313aede31fb99d3ce8be7d32f8485c7b352533a8d78ae77241b98d5d7"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "name": "Slugger",
+   "role": "Vintage Baseball Slugger / Fastball Ace",
+   "colors": [
+    "f2e6d5",
+    "b9333d",
+    "eac09a"
+   ],
+   "accessory": "baseball",
+   "views": [
+    {
+     "file": "c47_v0.webp",
+     "w": 704,
+     "h": 822,
+     "sha256": "e54b2bace502e0d6030bfb39f07c3c5ff3d7c05bccde29bc9269d90dc11c8051"
+    },
+    {
+     "file": "c47_v1.webp",
+     "w": 515,
+     "h": 820,
+     "sha256": "f41f550390d012b12830663ca65403c3e9b2c7a35ef14b9bc073abc378bf383b"
+    },
+    {
+     "file": "c47_v2.webp",
+     "w": 696,
+     "h": 818,
+     "sha256": "a220c9b0c1635cebfdbd491652f2d45c70e2e75073da771440851099795d6484"
+    },
+    {
+     "file": "c47_v3.webp",
+     "w": 680,
+     "h": 823,
+     "sha256": "d29b552cef45e669b22151f2bd0050389327dd70080ae695300b96c6fef012fc"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "name": "Prism",
+   "role": "Crystal Geode Sprite / Refract Deflector",
+   "colors": [
+    "9b6bd2",
+    "4cc8da",
+    "c3afe8"
+   ],
+   "accessory": "crystal",
+   "views": [
+    {
+     "file": "c48_v0.webp",
+     "w": 711,
+     "h": 850,
+     "sha256": "24e7b23c6e417bed7d257d3f37f2a43c5bc73dceb2e3437221e08c9dab56645c"
+    },
+    {
+     "file": "c48_v1.webp",
+     "w": 432,
+     "h": 850,
+     "sha256": "a26b1028ed53276630bfcd4c84d084e36c7904b968bcad5a50594f5812e18f0b"
+    },
+    {
+     "file": "c48_v2.webp",
+     "w": 785,
+     "h": 844,
+     "sha256": "7e48aa5c6756458ab9582080ef4513840ec2149ed63abfed3ead89b892e177ed"
+    },
+    {
+     "file": "c48_v3.webp",
+     "w": 589,
+     "h": 855,
+     "sha256": "d7d89a52a0c306162b5248a3bf1521ab931283deb941c9b5325a43b5a78725e6"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "name": "Ace",
+   "role": "Vintage Aviator / Prop-Dasher",
+   "colors": [
+    "956a47",
+    "ddba7d",
+    "e7bb90"
+   ],
+   "accessory": "aviator",
+   "views": [
+    {
+     "file": "c49_v0.webp",
+     "w": 706,
+     "h": 797,
+     "sha256": "11c98538ce63734cdc88920d22db2f5c89714fd93d509a54fade364326e085ce"
+    },
+    {
+     "file": "c49_v1.webp",
+     "w": 455,
+     "h": 797,
+     "sha256": "e103088657a42eae9e52eba275d4ab972acf7c748b807b979dde2e5acdca4617"
+    },
+    {
+     "file": "c49_v2.webp",
+     "w": 692,
+     "h": 793,
+     "sha256": "60f612f19c4a41f359810d22848b1c65142d26edf842a94ed2430a64150cd687"
+    },
+    {
+     "file": "c49_v3.webp",
+     "w": 681,
+     "h": 804,
+     "sha256": "2b1f1386e2972db669326e27cbc2704ddaa8542a40402fec575abb27265fe42e"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "name": "Jinx",
+   "role": "Royal Court Jester / Wildcard Trickster",
+   "colors": [
+    "8742a1",
+    "278d78",
+    "eec8a9"
+   ],
+   "accessory": "jester",
+   "views": [
+    {
+     "file": "c50_v0.webp",
+     "w": 700,
+     "h": 874,
+     "sha256": "ec08faa457a43aaf963a714588a9f24c4e6928211d82fdd30acde3b77cb88a02"
+    },
+    {
+     "file": "c50_v1.webp",
+     "w": 487,
+     "h": 867,
+     "sha256": "e4e28c8c57fa9055d6cf078c66c9abc90e1f234c0ad7e63d1db2b4536be674e8"
+    },
+    {
+     "file": "c50_v2.webp",
+     "w": 697,
+     "h": 854,
+     "sha256": "a8038df21403d19bc956b317b4cc3f77f61e098c29a621b5f9c870311287aad9"
+    },
+    {
+     "file": "c50_v3.webp",
+     "w": 676,
+     "h": 883,
+     "sha256": "1a25a2c9879e74ab5339096387f0193aa80804e4cb603aaeb92c355be1fb56ed"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "name": "Dotty",
+   "role": "Toy Ladybug / Lucky Flutter",
+   "colors": [
+    "cf3539",
+    "303039",
+    "e8c19f"
+   ],
+   "accessory": "ladybug",
+   "views": [
+    {
+     "file": "c51_v0.webp",
+     "w": 708,
+     "h": 820,
+     "sha256": "078a74a6fee419a5d1e42654628d932874aa1dc195b1a4122ae2c386bf8392cc"
+    },
+    {
+     "file": "c51_v1.webp",
+     "w": 412,
+     "h": 823,
+     "sha256": "930f536e25c104623946e9effe34a09313a8d8e9538ce3ab48c41f729438540f"
+    },
+    {
+     "file": "c51_v2.webp",
+     "w": 625,
+     "h": 812,
+     "sha256": "359c1fcc4245eee627ff94d81f28d2d570e7dd4811147d9d589f777b9837ab88"
+    },
+    {
+     "file": "c51_v3.webp",
+     "w": 749,
+     "h": 845,
+     "sha256": "5c5f10d931ab4dde407c92d69670c4fa9301cc1e68bb454e39f4a710c8060af8"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "name": "Kabu",
+   "role": "Toy Samurai / War-Fan Tactician",
+   "colors": [
+    "34415d",
+    "cf543b",
+    "e8b98e"
+   ],
+   "accessory": "samurai",
+   "views": [
+    {
+     "file": "c52_v0.webp",
+     "w": 712,
+     "h": 823,
+     "sha256": "1207ec857994b2be7f433c8033c099915174303d401b470dbf08f67f8b548b9d"
+    },
+    {
+     "file": "c52_v1.webp",
+     "w": 445,
+     "h": 827,
+     "sha256": "e7c1c4354e184683f1fde37932d040217b6ab72dbf73b7a359263b704c4d8d26"
+    },
+    {
+     "file": "c52_v2.webp",
+     "w": 778,
+     "h": 825,
+     "sha256": "dcd1eda063a9a113503528bffa49754efe69892ce6f30768840663c2dfdf24b9"
+    },
+    {
+     "file": "c52_v3.webp",
+     "w": 607,
+     "h": 844,
+     "sha256": "ebe0c85f7250c76a70025f2179b28be671e11ed6ed8887bfadd2caee328f6343"
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "name": "Stack",
+   "role": "Pancake Stack / Flip-Jacker",
+   "colors": [
+    "d99a47",
+    "e25b45",
+    "efbb72"
+   ],
+   "accessory": "pancake",
+   "views": [
+    {
+     "file": "c53_v0.webp",
+     "w": 711,
+     "h": 819,
+     "sha256": "45180264213dd601d194d0e7c5f08f8f01b4e1b31391b6465c9362ee56dc0085"
+    },
+    {
+     "file": "c53_v1.webp",
+     "w": 432,
+     "h": 819,
+     "sha256": "2fc0507aff9b90aad35b1561cab39c7911334aab11f438c203b1265d10d7a253"
+    },
+    {
+     "file": "c53_v2.webp",
+     "w": 788,
+     "h": 818,
+     "sha256": "27711b6f9c6ce9b164e739c90fc670f8968363cecc1f8c614e8eb89052ba1530"
+    },
+    {
+     "file": "c53_v3.webp",
+     "w": 589,
+     "h": 826,
+     "sha256": "cd2358000cd47ea9b068ccc02f3ee4c7ef32335cbf1060bb71b3e6a9cdf8cdb0"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "name": "Whiskers",
+   "role": "Jazz Cat / Smooth Groover",
+   "colors": [
+    "4e778a",
+    "813b49",
+    "c1cdd0"
+   ],
+   "accessory": "cat",
+   "views": [
+    {
+     "file": "c54_v0.webp",
+     "w": 653,
+     "h": 820,
+     "sha256": "b97658614ef6d2224e88264dba9bb70a830be5afe62d3bb33d2efdfa6871aa3a"
+    },
+    {
+     "file": "c54_v1.webp",
+     "w": 523,
+     "h": 822,
+     "sha256": "a335eeb7360d1d19431bc78f6c3468ba9442f434484f7174f290aaa6e2584cfc"
+    },
+    {
+     "file": "c54_v2.webp",
+     "w": 687,
+     "h": 816,
+     "sha256": "ec490a42b75413b0932e2ec215fab8cf9f7dab6592143de1f42478562c953c9e"
+    },
+    {
+     "file": "c54_v3.webp",
+     "w": 708,
+     "h": 827,
+     "sha256": "5af10c1e09fe3c7200b22674eff0ac3c8dc4c95d1bcd99a2ec89bf87a1109ff8"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "name": "Dr Fizz",
+   "role": "Mad Scientist / Fizz-Alchemist",
+   "colors": [
+    "e3e6e3",
+    "873b8f",
+    "e7b78d"
+   ],
+   "accessory": "scientist",
+   "views": [
+    {
+     "file": "c55_v0.webp",
+     "w": 642,
+     "h": 824,
+     "sha256": "e2a29da51d56e2fcf175fee54e9a085a40fc030befd3284f54b3a4a3adc3bb44"
+    },
+    {
+     "file": "c55_v1.webp",
+     "w": 512,
+     "h": 824,
+     "sha256": "d8d34570309d9d00484c95bfc8a57aa456742be33ec1ef89611ba93e8d15a331"
+    },
+    {
+     "file": "c55_v2.webp",
+     "w": 624,
+     "h": 821,
+     "sha256": "c1a63a6953f271837ecb8b22b0bf75fd8d05b026149ced6172e31106d601d971"
+    },
+    {
+     "file": "c55_v3.webp",
+     "w": 752,
+     "h": 823,
+     "sha256": "d553413f34c4a5d0856c360eddb46f7db1b32424dc09e5360c155a774ccafcd9"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "name": "Clover",
+   "role": "Garden Bunny / Spring-Hopper",
+   "colors": [
+    "f2ebe3",
+    "699b81",
+    "f8efe6"
+   ],
+   "accessory": "bunny",
+   "views": [
+    {
+     "file": "c56_v0.webp",
+     "w": 641,
+     "h": 931,
+     "sha256": "baeffec86e274f5153eba9ddaecdfa3485191bf08f9f7d2c4897084b4815a206"
+    },
+    {
+     "file": "c56_v1.webp",
+     "w": 530,
+     "h": 935,
+     "sha256": "ee563ab46314b6f9084b873859b3cd00bebed20e0c928ba5e4bb07733e6677a5"
+    },
+    {
+     "file": "c56_v2.webp",
+     "w": 623,
+     "h": 927,
+     "sha256": "10e8cb1570a31de748ff364871ff225a1d58f180aeab80e4b40f9e1010a35560"
+    },
+    {
+     "file": "c56_v3.webp",
+     "w": 750,
+     "h": 942,
+     "sha256": "cf629060190e08b4ee91627f44dc90bf6db3ac11b1926daf29b24e180d53e628"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "name": "Pinchy",
+   "role": "Beach Crab / Side-Scuttler",
+   "colors": [
+    "e65442",
+    "4aabd1",
+    "eb7864"
+   ],
+   "accessory": "crab",
+   "views": [
+    {
+     "file": "c57_v0.webp",
+     "w": 647,
+     "h": 822,
+     "sha256": "7642b3daaadec9a760d5cab89cb121b110a28cba2dd02c87d969726b5d00c4fc"
+    },
+    {
+     "file": "c57_v1.webp",
+     "w": 514,
+     "h": 822,
+     "sha256": "64ed72994d9cffc14e47796114da0d25692eb0dea8f67d4ae1523ad3fe94593f"
+    },
+    {
+     "file": "c57_v2.webp",
+     "w": 638,
+     "h": 816,
+     "sha256": "49428b4e67fed37e2b04d4d24f4bf9b91901926527e9856dc33b4f81c4c02c40"
+    },
+    {
+     "file": "c57_v3.webp",
+     "w": 764,
+     "h": 843,
+     "sha256": "758fdf9028d542c8f99e442cdb7e6f2c0d1d8e54d0ab83b0e095f673017d2f56"
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "name": "Rocco",
+   "role": "Punk-Rock Guitarist / Power Chord",
+   "colors": [
+    "25272e",
+    "24a8d0",
+    "e9be9c"
+   ],
+   "accessory": "mohawk",
+   "views": [
+    {
+     "file": "c58_v0.webp",
+     "w": 687,
+     "h": 885,
+     "sha256": "6ec4f49c8fb02ffdd21d317f5c44613d711f1692500a5499bae072f0df5e2816"
+    },
+    {
+     "file": "c58_v1.webp",
+     "w": 482,
+     "h": 878,
+     "sha256": "7d4666971a54f153d8b0261fbe9033a306257c0331fe89510099583fb358c63d"
+    },
+    {
+     "file": "c58_v2.webp",
+     "w": 692,
+     "h": 877,
+     "sha256": "def19175560743cc8332050dcc7940ba61b47b31237c96ca3a8a761f9a4e874d"
+    },
+    {
+     "file": "c58_v3.webp",
+     "w": 652,
+     "h": 892,
+     "sha256": "d4a06b1a38ed7de6d56cb40202b9a727658a73afa89e682a17dc6660eeb18fec"
+    }
+   ]
+  }
+ ]
+}

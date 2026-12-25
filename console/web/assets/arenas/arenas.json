@@ -1,0 +1,191 @@
+{
+ "arenas": [
+  {
+   "id": "map01",
+   "name": "Family Park",
+   "kind": "Outdoor",
+   "accent": "#ffb43a",
+   "source": "Map_01_Outdoor_Family_Park",
+   "overview": "assets/arenas/map01/overview.jpg",
+   "overviewSize": [
+    1536,
+    1024
+   ],
+   "views": [
+    {
+     "id": "01",
+     "label": "Team B Spawn Court NE",
+     "src": "assets/arenas/map01/01.jpg",
+     "thumb": "assets/arenas/map01/01_thumb.jpg"
+    },
+    {
+     "id": "02",
+     "label": "South Combat Zone Looking North",
+     "src": "assets/arenas/map01/02.jpg",
+     "thumb": "assets/arenas/map01/02_thumb.jpg"
+    },
+    {
+     "id": "03",
+     "label": "Central Arena Turf Looking South",
+     "src": "assets/arenas/map01/03.jpg",
+     "thumb": "assets/arenas/map01/03_thumb.jpg"
+    },
+    {
+     "id": "04",
+     "label": "East Combat Zone Looking North",
+     "src": "assets/arenas/map01/04.jpg",
+     "thumb": "assets/arenas/map01/04_thumb.jpg"
+    },
+    {
+     "id": "05",
+     "label": "Southeast PowerUp Corridor Looking West",
+     "src": "assets/arenas/map01/05.jpg",
+     "thumb": "assets/arenas/map01/05_thumb.jpg"
+    },
+    {
+     "id": "06",
+     "label": "Southwest Corner Crate Loop Looking East",
+     "src": "assets/arenas/map01/06.jpg",
+     "thumb": "assets/arenas/map01/06_thumb.jpg"
+    },
+    {
+     "id": "07",
+     "label": "West Combat Zone Looking East",
+     "src": "assets/arenas/map01/07.jpg",
+     "thumb": "assets/arenas/map01/07_thumb.jpg"
+    },
+    {
+     "id": "08",
+     "label": "Elevated Southeast Aerial Overview",
+     "src": "assets/arenas/map01/08.jpg",
+     "thumb": "assets/arenas/map01/08_thumb.jpg"
+    }
+   ]
+  },
+  {
+   "id": "map02",
+   "name": "Two-Level Fortress",
+   "kind": "Outdoor",
+   "accent": "#4fd6ff",
+   "source": "Map_02_Outdoor_Two_Level_Fortress",
+   "overview": "assets/arenas/map02/overview.jpg",
+   "overviewSize": [
+    1536,
+    1024
+   ],
+   "views": [
+    {
+     "id": "01",
+     "label": "South Upper Deck Looking North",
+     "src": "assets/arenas/map02/01.jpg",
+     "thumb": "assets/arenas/map02/01_thumb.jpg"
+    },
+    {
+     "id": "02",
+     "label": "East Tower Cyan Catwalk Looking West",
+     "src": "assets/arenas/map02/02.jpg",
+     "thumb": "assets/arenas/map02/02_thumb.jpg"
+    },
+    {
+     "id": "03",
+     "label": "Green Spawn Courtyard NE",
+     "src": "assets/arenas/map02/03.jpg",
+     "thumb": "assets/arenas/map02/03_thumb.jpg"
+    },
+    {
+     "id": "04",
+     "label": "Yellow Spawn Courtyard SE",
+     "src": "assets/arenas/map02/04.jpg",
+     "thumb": "assets/arenas/map02/04_thumb.jpg"
+    },
+    {
+     "id": "05",
+     "label": "Central Combat Zone West Force Field",
+     "src": "assets/arenas/map02/05.jpg",
+     "thumb": "assets/arenas/map02/05_thumb.jpg"
+    },
+    {
+     "id": "06",
+     "label": "Northwest Golden Ramp Star Alcove",
+     "src": "assets/arenas/map02/06.jpg",
+     "thumb": "assets/arenas/map02/06_thumb.jpg"
+    },
+    {
+     "id": "07",
+     "label": "Lower West Corridor Under Catwalk",
+     "src": "assets/arenas/map02/07.jpg",
+     "thumb": "assets/arenas/map02/07_thumb.jpg"
+    },
+    {
+     "id": "08",
+     "label": "Elevated Northeast Aerial Overview",
+     "src": "assets/arenas/map02/08.jpg",
+     "thumb": "assets/arenas/map02/08_thumb.jpg"
+    }
+   ]
+  },
+  {
+   "id": "map03",
+   "name": "Cyber Ring",
+   "kind": "Compact \u00b7 Indoor",
+   "accent": "#ff4fd8",
+   "source": "Map_03_Compact_Cyber_Ring",
+   "overview": "assets/arenas/map03/overview.jpg",
+   "overviewSize": [
+    1672,
+    941
+   ],
+   "views": [
+    {
+     "id": "01",
+     "label": "East Pink Spawn Chamber Looking West",
+     "src": "assets/arenas/map03/01.jpg",
+     "thumb": "assets/arenas/map03/01_thumb.jpg"
+    },
+    {
+     "id": "02",
+     "label": "South Entrance Looking North",
+     "src": "assets/arenas/map03/02.jpg",
+     "thumb": "assets/arenas/map03/02_thumb.jpg"
+    },
+    {
+     "id": "03",
+     "label": "Central Star Ring Looking East",
+     "src": "assets/arenas/map03/03.jpg",
+     "thumb": "assets/arenas/map03/03_thumb.jpg"
+    },
+    {
+     "id": "04",
+     "label": "Northwest Golden Corner Loop Looking South",
+     "src": "assets/arenas/map03/04.jpg",
+     "thumb": "assets/arenas/map03/04_thumb.jpg"
+    },
+    {
+     "id": "05",
+     "label": "Northeast Cyan Barrel Pocket",
+     "src": "assets/arenas/map03/05.jpg",
+     "thumb": "assets/arenas/map03/05_thumb.jpg"
+    },
+    {
+     "id": "06",
+     "label": "Southwest Yellow Crate Pocket",
+     "src": "assets/arenas/map03/06.jpg",
+     "thumb": "assets/arenas/map03/06_thumb.jpg"
+    },
+    {
+     "id": "07",
+     "label": "Southeast Golden Corner Loop Looking West",
+     "src": "assets/arenas/map03/07.jpg",
+     "thumb": "assets/arenas/map03/07_thumb.jpg"
+    },
+    {
+     "id": "08",
+     "label": "Elevated Southeast Corner Overview",
+     "src": "assets/arenas/map03/08.jpg",
+     "thumb": "assets/arenas/map03/08_thumb.jpg"
+    }
+   ]
+  }
+ ],
+ "note": "Derived 1920x1080 renders from Toss_Up_Arena_Pics.zip (2720x1530 originals, Lanczos)."
+}

@@ -1,0 +1,267 @@
+{
+  "version": "tu-modes/1",
+  "note": "Presets are the four JSON ruleset pillars. Fun Mode accepts any override via ?gm=fun&rules=<json or base64url json>.",
+  "order": [
+    "core",
+    "clash29",
+    "fun",
+    "gauntlet",
+    "turf4",
+    "freeze",
+    "infect",
+    "champ",
+    "bracket"
+  ],
+  "modes": {
+    "core": {
+      "id": "core",
+      "group": "Party Mode",
+      "name": "Toss-Up Core",
+      "label": "Party Mode · Toss-Up Core",
+      "pillars": {
+        "split": {
+          "kind": "2team",
+          "roster": "classic"
+        },
+        "tag": {
+          "kind": "score"
+        },
+        "respawn": {
+          "kind": "timer",
+          "seconds": 2.5
+        },
+        "win": {
+          "kind": "score",
+          "target": 15,
+          "seconds": 180
+        }
+      },
+      "builtin": "classic"
+    },
+    "clash29": {
+      "id": "clash29",
+      "group": "Exciting Mode",
+      "name": "29 v 29 Full-Roster Clash",
+      "label": "Exciting Mode · 29 v 29 Full-Roster Clash",
+      "pillars": {
+        "split": {
+          "kind": "2team",
+          "roster": 58,
+          "sizes": [
+            29,
+            29
+          ]
+        },
+        "tag": {
+          "kind": "score"
+        },
+        "respawn": {
+          "kind": "timer",
+          "seconds": 2.5
+        },
+        "win": {
+          "kind": "score",
+          "target": 150,
+          "seconds": 180
+        }
+      },
+      "builtin": "29v29"
+    },
+    "fun": {
+      "id": "fun",
+      "group": "Fun Mode",
+      "name": "Custom Rules",
+      "label": "Fun Mode · Custom Rules",
+      "pillars": {
+        "split": {
+          "kind": "2team",
+          "roster": 8
+        },
+        "tag": {
+          "kind": "score",
+          "shields": 3,
+          "points": 1
+        },
+        "respawn": {
+          "kind": "timer",
+          "seconds": 2.5
+        },
+        "win": {
+          "kind": "score",
+          "target": 15,
+          "seconds": 180
+        }
+      }
+    },
+    "gauntlet": {
+      "id": "gauntlet",
+      "group": "Exciting Mode",
+      "name": "Gauntlet",
+      "label": "Exciting Mode · Gauntlet",
+      "pillars": {
+        "split": {
+          "kind": "2team",
+          "roster": 58,
+          "sizes": [
+            29,
+            29
+          ]
+        },
+        "tag": {
+          "kind": "eliminate"
+        },
+        "respawn": {
+          "kind": "none",
+          "rounds": {
+            "count": 5,
+            "seconds": 60,
+            "breakSeconds": 4
+          }
+        },
+        "win": {
+          "kind": "rounds",
+          "seconds": 60
+        }
+      }
+    },
+    "turf4": {
+      "id": "turf4",
+      "group": "Party Mode",
+      "name": "4-Way Turf War",
+      "label": "Party Mode · 4-Way Turf War",
+      "pillars": {
+        "split": {
+          "kind": "4team",
+          "roster": 16
+        },
+        "tag": {
+          "kind": "score",
+          "shields": 3,
+          "points": 1
+        },
+        "respawn": {
+          "kind": "timer",
+          "seconds": 3
+        },
+        "win": {
+          "kind": "turf",
+          "target": 150,
+          "seconds": 180,
+          "zoneRadius": 7,
+          "tickSeconds": 1
+        }
+      }
+    },
+    "freeze": {
+      "id": "freeze",
+      "group": "Party Mode",
+      "name": "Laser Freeze Tag",
+      "label": "Party Mode · Laser Freeze Tag",
+      "pillars": {
+        "split": {
+          "kind": "2team",
+          "roster": 8
+        },
+        "tag": {
+          "kind": "freeze",
+          "shields": 1,
+          "thawSeconds": 1.5,
+          "thawRadius": 1.8
+        },
+        "respawn": {
+          "kind": "none"
+        },
+        "win": {
+          "kind": "last-standing",
+          "seconds": 180
+        }
+      }
+    },
+    "infect": {
+      "id": "infect",
+      "group": "Party Mode",
+      "name": "Neon Infection",
+      "label": "Party Mode · Neon Infection",
+      "pillars": {
+        "split": {
+          "kind": "asymmetric",
+          "roster": 16,
+          "sizes": [
+            15,
+            1
+          ],
+          "names": [
+            "Survivors",
+            "Infected"
+          ]
+        },
+        "tag": {
+          "kind": "infect",
+          "shields": 1
+        },
+        "respawn": {
+          "kind": "none"
+        },
+        "win": {
+          "kind": "last-standing",
+          "seconds": 180,
+          "survivorTeam": 0,
+          "infectedTeam": 1
+        }
+      }
+    },
+    "champ": {
+      "id": "champ",
+      "group": "Party Mode",
+      "name": "Protect the Champ",
+      "label": "Party Mode · Protect the Champ",
+      "pillars": {
+        "split": {
+          "kind": "2team",
+          "roster": 8
+        },
+        "tag": {
+          "kind": "champ",
+          "shields": 3,
+          "champShields": 6,
+          "points": 1,
+          "champPoints": 5
+        },
+        "respawn": {
+          "kind": "timer",
+          "seconds": 3
+        },
+        "win": {
+          "kind": "champ",
+          "seconds": 180
+        }
+      }
+    },
+    "bracket": {
+      "id": "bracket",
+      "group": "Party Mode",
+      "name": "58-Player Arena Bracket",
+      "label": "Party Mode · 58-Player Arena Bracket",
+      "pillars": {
+        "split": {
+          "kind": "ffa",
+          "roster": 58
+        },
+        "tag": {
+          "kind": "eliminate"
+        },
+        "respawn": {
+          "kind": "none",
+          "rounds": {
+            "seconds": 45,
+            "breakSeconds": 4
+          }
+        },
+        "win": {
+          "kind": "bracket",
+          "seconds": 45
+        }
+      }
+    }
+  }
+}

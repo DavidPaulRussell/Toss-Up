@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>TOSS UP / QUALIA v1.0.0-MVP</title>
+<style>
+  @font-face { font-family: "Lilita One"; src: url("fonts/LilitaOne-Regular.ttf") format("truetype"); font-display: block; }
+  @font-face { font-family: "Baloo 2"; src: url("fonts/Baloo2-VariableFont_wght.ttf") format("truetype"); font-weight: 400 800; font-display: block; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+  body { display: grid; place-items: center; cursor: default; user-select: none; -webkit-user-select: none; }
+  /* Single display surface: 1920x1080 drawing buffer, CSS-scaled to the largest 16:9 box that fits. */
+  #screen { display: block; background: #05070b; touch-action: none; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="screen" width="1920" height="1080" tabindex="0" aria-label="TOSS UP / QUALIA game screen"></canvas>
+<script type="module">
+// TOSS UP / QUALIA v1.0.0-MVP: full-screen presentation host for the Plume XPU Console.
+// 1920x1080 buffer, 16:9 letterbox, fixed 24 FPS cadence. Title/attract and arena preview use the
+// reference arena renders (references/arena-pics -> console/web/assets/arenas, 1920x1080 Lanczos derivatives).
+const W = 1920, H = 1080, FPS = 24, FRAME_MS = 1000 / FPS;
+const PHYSICS_HZ = 60, PHYSICS_DEADLINE_MS = 1000 / 24;
+const VERSION = "1.0.0-MVP (A0 host + presentation pass 1)";
+const SLIDE_MS = 6500, FADE_MS = 1400;
+const cv = document.getElementById("screen");
+const g = cv.getContext("2d", { alpha: false, desynchronized: true });
+g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); cv.style.width = Math.floor(W * s) + "px"; cv.style.height = Math.floor(H * s) + "px"; }
+addEventListener("resize", fit); fit();
+async function enterFullscreen() {
+  if (document.fullscreenElement) return true;
+  try { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); return true; }
+  catch (e) { state.fsError = String(e && e.message || e); return false; }
+}
+async function toggleFullscreen() { if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); else await enterFullscreen(); }
+document.addEventListener("fullscreenchange", fit);
+
+const state = { scene: "loading", diag: new URLSearchParams(location.search).has("diag"), fsError: "", lastKey: "", pointer: { x: W / 2, y: H / 2, down: false },
+  arena: 0, view: 0, viewSince: 0, toast: "", toastAt: -1e9, loaded: 0, total: 1, slide: 0, slideAt: 0 };
+let ARENAS = [], SLIDES = [];
+
+// ---------- assets: fonts, manifest, thumbnails, LRU of full renders ----------
+const full = new Map(); // src -> ImageBitmap (LRU, max 8)
+const pending = new Map();
+function getFull(src) {
+  if (full.has(src)) { const b = full.get(src); full.delete(src); full.set(src, b); return b; }
+  if (!pending.has(src)) pending.set(src, fetch(src).then(r => r.blob()).then(b => createImageBitmap(b)).then(bm => {
+    full.set(src, bm); pending.delete(src);
+    while (full.size > 8) { const k = full.keys().next().value; full.get(k).close(); full.delete(k); }
+  }).catch(e => { pending.delete(src); console.warn("render load failed", src, e); }));
+  return null;
+}
+const thumbs = new Map(), overviews = new Map();
+async function loadBitmap(src) { const r = await fetch(src); if (!r.ok) throw new Error(src + " " + r.status); return createImageBitmap(await r.blob()); }
+async function boot() {
+  const man = await (await fetch("assets/arenas/arenas.json")).json();
+  ARENAS = man.arenas;
+  ARENAS.forEach((a, ai) => a.views.forEach((v, vi) => SLIDES.push({ ai, vi })));
+  // interleave arenas for the attract loop
+  SLIDES.sort((p, q) => (p.vi - q.vi) || (p.ai - q.ai));
+  const jobs = [document.fonts.load("120px 'Lilita One'"), document.fonts.load("800 40px 'Baloo 2'"), document.fonts.load("600 40px 'Baloo 2'")];
+  for (const a of ARENAS) { jobs.push(loadBitmap(a.overview).then(b => overviews.set(a.id, b))); for (const v of a.views) jobs.push(loadBitmap(v.thumb).then(b => thumbs.set(v.src, b))); }
+  const first = slideSrc(0), second = slideSrc(1);
+  jobs.push(loadBitmap(first).then(b => full.set(first, b)), loadBitmap(second).then(b => full.set(second, b)));
+  state.total = jobs.length;
+  await Promise.all(jobs.map(p => p.then(() => state.loaded++)));
+  state.scene = "title"; state.slideAt = performance.now();
+}
+function slideSrc(i) { const s = SLIDES[((i % SLIDES.length) + SLIDES.length) % SLIDES.length]; return ARENAS[s.ai].views[s.vi].src; }
+boot().catch(e => { state.scene = "error"; state.error = String(e); });
+// ---------- engine bridge (A2 -> host), step 1: load the v2.44 wasm engine and self-verify one signed replay ----------
+const engine = { status: "loading", detail: "", ms: 0 };
+(async () => {
+  const t0 = performance.now();
+  try {
+    const bytes = async (u) => new Uint8Array(await (await fetch(u)).arrayBuffer());
+    const { default: create } = await import("./engine/native244.mjs");
+    const man = await (await fetch("engine/replays.json")).json(), r0 = man.replays[0];
+    const model = await Promise.all(["fabric.pnrg", "archive.key", "fabric.cert", "fabric.pub"].map(async n => [n, await bytes("engine/model/" + n)]));
+    const [z, sg, exp] = await Promise.all([".zlib", ".zsig", ".out"].map(e => bytes("engine/replays/" + r0.name + e)));
+    const out = [];
+    const M = await create({ preRun: [(m) => m.FS.init(null, c => { if (c !== null) out.push(c); }, () => {})], noInitialRun: true, print: () => {}, printErr: () => {} });
+    M.FS.mkdir("/m"); for (const [n, b2] of model) M.FS.writeFile("/m/" + n, b2); M.FS.writeFile("/m/in.zlib", z); M.FS.writeFile("/m/in.zsig", sg);
+    let rc; try { rc = M.callMain(["/m/fabric.pnrg", "/m/archive.key", "/m/fabric.cert", "/m/fabric.pub", "/m/in.zlib", "/m/in.zsig", "--zlib"]); } catch (e) { rc = e && e.status; }
+    const got = new Uint8Array(out), same = (rc === 0 || rc === undefined) && got.length === exp.length && got.every((v, i) => v === exp[i]);
+    engine.status = same ? "verified" : "MISMATCH"; engine.detail = r0.name + " " + got.length + " B"; engine.ms = performance.now() - t0;
+  } catch (e) { engine.status = "error"; engine.detail = String(e).slice(0, 60); }
+})();
+
+// ---------- drawing helpers ----------
+const FONT_T = "'Lilita One', 'Arial Black', sans-serif", FONT_UI = "'Baloo 2', 'Segoe UI', system-ui, sans-serif";
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function txt(s, x, y, { size = 32, font = FONT_UI, weight = 700, color = "#fff", align = "left", base = "alphabetic", spacing = 0, shadow = null, stroke = null, strokeW = 0 } = {}) {
+  g.font = weight + " " + size + "px " + font; g.textAlign = align; g.textBaseline = base; g.letterSpacing = spacing + "px";
+  if (shadow) { g.shadowColor = shadow[0]; g.shadowBlur = shadow[1]; g.shadowOffsetX = shadow[2] || 0; g.shadowOffsetY = shadow[3] || 0; }
+  if (stroke) { g.lineJoin = "round"; g.strokeStyle = stroke; g.lineWidth = strokeW; g.strokeText(s, x, y); }
+  g.fillStyle = color; g.fillText(s, x, y);
+  g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0; g.letterSpacing = "0px";
+}
+function cover(img, x, y, w, h, zoom = 1, px = 0.5, py = 0.5, alpha = 1) {
+  if (!img) return;
+  const s = Math.max(w / img.width, h / img.height) * zoom, dw = img.width * s, dh = img.height * s;
+  g.save(); g.globalAlpha = alpha; g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.drawImage(img, x + (w - dw) * px, y + (h - dh) * py, dw, dh); g.restore();
+}
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+function logo(cx, cy, scale, now) {
+  g.save(); g.translate(cx, cy); g.scale(scale, scale); g.rotate(-0.035);
+  const bob = Math.sin(now / 900) * 4; g.translate(0, bob);
+  // "TOSS UP" wordmark: deep outline, white rim, warm gradient fill, glossy band
+  g.font = "250px " + FONT_T; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.letterSpacing = "6px";
+  g.lineJoin = "round";
+  g.shadowColor = "rgba(10,4,40,0.65)"; g.shadowBlur = 40; g.shadowOffsetY = 18;
+  g.strokeStyle = "#1d0f4a"; g.lineWidth = 46; g.strokeText("TOSS UP", 0, 0);
+  g.shadowColor = "transparent";
+  g.strokeStyle = "#ffffff"; g.lineWidth = 16; g.strokeText("TOSS UP", 0, 0);
+  const fill = g.createLinearGradient(0, -200, 0, 10); fill.addColorStop(0, "#fff7a8"); fill.addColorStop(0.42, "#ffd23a"); fill.addColorStop(0.75, "#ff9a1f"); fill.addColorStop(1, "#ff5d1a");
+  g.fillStyle = fill; g.fillText("TOSS UP", 0, 0);
+  g.save(); g.beginPath(); g.rect(-900, -205, 1800, 80); g.clip(); g.fillStyle = "rgba(255,255,255,0.28)"; g.fillText("TOSS UP", 0, 0); g.restore();
+  // ball dotting the arc above the wordmark
+  const bx = 330, by = -250 + Math.sin(now / 520) * 10;
+  const bg = g.createRadialGradient(bx - 14, by - 16, 6, bx, by, 46); bg.addColorStop(0, "#ffffff"); bg.addColorStop(0.25, "#7df9ff"); bg.addColorStop(1, "#1d7cff");
+  g.fillStyle = "#1d0f4a"; g.beginPath(); g.arc(bx, by, 52, 0, Math.PI * 2); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.arc(bx, by, 42, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 6; g.setLineDash([16, 18]); g.lineCap = "round";
+  g.beginPath(); g.arc(150, -170, 200, -2.6, -0.55); g.stroke(); g.setLineDash([]);
+  // QUALIA plate
+  g.rotate(0.035);
+  const pw = 560, ph = 92, py0 = 40;
+  const pg = g.createLinearGradient(-pw / 2, 0, pw / 2, 0); pg.addColorStop(0, "#5b2bff"); pg.addColorStop(0.5, "#b03cff"); pg.addColorStop(1, "#ff3fb5");
+  g.shadowColor = "rgba(160,60,255,0.8)"; g.shadowBlur = 36; rr(-pw / 2, py0, pw, ph, 46); g.fillStyle = pg; g.fill(); g.shadowColor = "transparent";
+  g.strokeStyle = "rgba(255,255,255,0.9)"; g.lineWidth = 5; rr(-pw / 2, py0, pw, ph, 46); g.stroke();
+  g.letterSpacing = "26px"; g.font = "800 62px " + FONT_UI; g.textBaseline = "middle"; g.fillStyle = "#ffffff";
+  g.shadowColor = "rgba(40,0,90,0.6)"; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillText("QUALIA", 13, py0 + ph / 2 + 4);
+  g.restore(); g.letterSpacing = "0px"; g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0;
+}
+function grade() {
+  // cinematic vignette + top/bottom bands for legibility
+  const v = g.createRadialGradient(W / 2, H * 0.46, H * 0.35, W / 2, H * 0.5, H * 0.95);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(6,4,24,0.62)"); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  const t = g.createLinearGradient(0, 0, 0, 260); t.addColorStop(0, "rgba(8,6,30,0.55)"); t.addColorStop(1, "rgba(8,6,30,0)"); g.fillStyle = t; g.fillRect(0, 0, W, 260);
+  const b = g.createLinearGradient(0, H - 330, 0, H); b.addColorStop(0, "rgba(8,6,30,0)"); b.addColorStop(1, "rgba(8,6,30,0.88)"); g.fillStyle = b; g.fillRect(0, H - 330, W, 330);
+}
+function pill(x, y, w, h, label, { fill = "rgba(255,255,255,0.14)", stroke = "rgba(255,255,255,0.55)", color = "#fff", size = 30, weight = 800 } = {}) {
+  rr(x, y, w, h, h / 2); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 3; rr(x, y, w, h, h / 2); g.stroke();
+  txt(label, x + w / 2, y + h / 2 + 2, { size, weight, color, align: "center", base: "middle" });
+}
+
+// ---------- scenes ----------
+function drawLoading(now) {
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#160a45"); bg.addColorStop(1, "#3a0d5c"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  logo(W / 2, 520, 0.9, now);
+  const p = state.loaded / Math.max(1, state.total);
+  rr(W / 2 - 360, 800, 720, 22, 11); g.fillStyle = "rgba(255,255,255,0.15)"; g.fill();
+  rr(W / 2 - 360, 800, Math.max(22, 720 * p), 22, 11); g.fillStyle = "#ffd23a"; g.fill();
+  txt("Loading arenas  " + Math.round(p * 100) + "%", W / 2, 870, { size: 30, weight: 600, color: "#d9d2ff", align: "center" });
+}
+function drawTitle(now) {
+  const n = SLIDES.length;
+  if (now - state.slideAt >= SLIDE_MS) { state.slide = (state.slide + 1) % n; state.slideAt = now; }
+  getFull(slideSrc(state.slide + 1)); // prefetch
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+  const t = clamp01((now - state.slideAt) / SLIDE_MS);
+  const prevImg = full.get(slideSrc(state.slide - 1)), curImg = getFull(slideSrc(state.slide));
+  const pan = (i, tt) => [1.04 + 0.06 * tt, i % 2 ? 0.35 + 0.3 * tt : 0.65 - 0.3 * tt, 0.5];
+  const fade = clamp01((now - state.slideAt) / FADE_MS);
+  if (prevImg && fade < 1) { const [z, px, py] = pan(state.slide - 1, 1); cover(prevImg, 0, 0, W, H, z, px, py, 1); }
+  if (curImg) { const [z, px, py] = pan(state.slide, t); cover(curImg, 0, 0, W, H, z, px, py, prevImg ? ease(fade) : 1); }
+  else if (!prevImg) { g.fillStyle = "#1a0d45"; g.fillRect(0, 0, W, H); }
+  grade();
+  logo(W / 2, 430, 1, now);
+  txt("v1.0.0  ·  RESEARCH MVP  ·  PLUME XPU CONSOLE", W / 2, 600, { size: 26, weight: 700, color: "rgba(255,255,255,0.92)", align: "center", spacing: 6, shadow: ["rgba(0,0,0,0.7)", 10, 0, 2] });
+  // press start
+  const a = 0.86 + 0.14 * Math.sin(now / 260);
+  g.save(); g.globalAlpha = a;
+  g.shadowColor = "rgba(255,210,58,0.9)"; g.shadowBlur = 30;
+  rr(W / 2 - 250, 680, 500, 86, 43); const pg = g.createLinearGradient(0, 680, 0, 766); pg.addColorStop(0, "#ffe46b"); pg.addColorStop(1, "#ff9a1f"); g.fillStyle = pg; g.fill(); g.restore();
+  g.save(); g.globalAlpha = 1; g.strokeStyle = "#fff"; g.lineWidth = 5; rr(W / 2 - 250, 680, 500, 86, 43); g.stroke(); g.restore();
+  txt("PRESS START", W / 2, 726, { size: 50, font: FONT_T, weight: 400, color: "#2a1060", align: "center", base: "middle", spacing: 4 });
+  txt("ENTER  ·  CLICK  ·  GAMEPAD START", W / 2, 806, { size: 22, weight: 700, color: "rgba(255,255,255,0.85)", align: "center", spacing: 4 });
+  // now-showing caption
+  const s = SLIDES[state.slide], ar = ARENAS[s.ai], vw = ar.views[s.vi];
+  g.fillStyle = ar.accent; rr(64, 948, 10, 76, 5); g.fill();
+  txt(ar.name.toUpperCase(), 94, 982, { size: 40, font: FONT_T, weight: 400, color: "#fff", shadow: ["rgba(0,0,0,0.7)", 10, 0, 2], spacing: 2 });
+  txt(vw.label, 96, 1018, { size: 26, weight: 600, color: "rgba(255,255,255,0.85)" });
+  // arena chips
+  ARENAS.forEach((A, i) => {
+    const x = W - 64 - (ARENAS.length - i) * 232 + 12, y = 920, on = i === s.ai;
+    g.save(); g.shadowColor = on ? A.accent : "rgba(0,0,0,0.6)"; g.shadowBlur = on ? 26 : 12; rr(x, y, 220, 124, 16); g.fillStyle = "#000"; g.fill(); g.restore();
+    g.save(); rr(x, y, 220, 124, 16); g.clip(); const th = thumbs.get(A.views[0].src); if (th) g.drawImage(th, x, y, 220, 124);
+    const sh = g.createLinearGradient(0, y + 60, 0, y + 124); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,0.8)"); g.fillStyle = sh; g.fillRect(x, y, 220, 124); g.restore();
+    g.strokeStyle = on ? A.accent : "rgba(255,255,255,0.6)"; g.lineWidth = on ? 5 : 2; rr(x, y, 220, 124, 16); g.stroke();
+    txt(A.name, x + 14, y + 110, { size: 24, weight: 800, color: "#fff" });
+  });
+  // corner hints
+  txt("F  fullscreen     D  diagnostics", W - 64, 60, { size: 22, weight: 600, color: "rgba(255,255,255,0.7)", align: "right" });
+  // slide progress dots
+  for (let i = 0; i < n; i++) { g.fillStyle = i === state.slide ? "#ffd23a" : "rgba(255,255,255,0.35)"; g.beginPath(); g.arc(W / 2 - (n - 1) * 9 + i * 18, 870, i === state.slide ? 5 : 3.5, 0, Math.PI * 2); g.fill(); }
+}
+const blurCache = new Map();
+function blurred(src) {
+  if (blurCache.has(src)) return blurCache.get(src);
+  const img = full.get(src); if (!img) return null;
+  const c = new OffscreenCanvas(480, 270), x = c.getContext("2d"); x.filter = "blur(10px) saturate(1.2) brightness(0.55)"; x.drawImage(img, -24, -14, 528, 298);
+  blurCache.set(src, c); if (blurCache.size > 12) blurCache.delete(blurCache.keys().next().value); return c;
+}
+const hits = [];
+function drawArenas(now) {
+  hits.length = 0;
+  const A = ARENAS[state.arena], V = A.views[state.view];
+  if (now - state.viewSince > 5000) { state.view = (state.view + 1) % A.views.length; state.viewSince = now; }
+  const img = getFull(V.src); getFull(A.views[(state.view + 1) % A.views.length].src);
+  const bl = blurred(V.src);
+  if (bl) g.drawImage(bl, 0, 0, W, H); else { g.fillStyle = "#120a33"; g.fillRect(0, 0, W, H); }
+  const tint = g.createLinearGradient(0, 0, W, 0); tint.addColorStop(0, "rgba(14,8,44,0.35)"); tint.addColorStop(1, "rgba(14,8,44,0.75)"); g.fillStyle = tint; g.fillRect(0, 0, W, H);
+  // header
+  txt("SELECT ARENA", 64, 96, { size: 64, font: FONT_T, weight: 400, color: "#fff", spacing: 3, shadow: ["rgba(0,0,0,0.6)", 14, 0, 4] });
+  ARENAS.forEach((a, i) => {
+    const w = 300, x = 560 + i * (w + 16), y = 46, on = i === state.arena;
+    rr(x, y, w, 64, 32); g.fillStyle = on ? a.accent : "rgba(255,255,255,0.12)"; g.fill();
+    g.strokeStyle = on ? "#fff" : "rgba(255,255,255,0.4)"; g.lineWidth = on ? 4 : 2; rr(x, y, w, 64, 32); g.stroke();
+    txt(String(i + 1).padStart(2, "0") + "  " + a.name, x + w / 2, y + 34, { size: 28, weight: 800, color: on ? "#1d0f4a" : "#fff", align: "center", base: "middle" });
+    hits.push({ x, y, w, h: 64, act: () => selectArena(i) });
+  });
+  // main preview
+  const px = 64, py = 150, pw = 1232, ph = 693;
+  g.save(); g.shadowColor = "rgba(0,0,0,0.7)"; g.shadowBlur = 40; g.shadowOffsetY = 14; rr(px, py, pw, ph, 22); g.fillStyle = "#000"; g.fill(); g.restore();
+  g.save(); rr(px, py, pw, ph, 22); g.clip();
+  const k = Math.min(1, Math.max(0, (now - state.viewSince) / 600));
+  if (img) cover(img, px, py, pw, ph, 1.0 + 0.03 * Math.min(1, Math.max(0, (now - state.viewSince) / 5000)), 0.5, 0.5, ease(k));
+  const cap = g.createLinearGradient(0, py + ph - 140, 0, py + ph); cap.addColorStop(0, "rgba(0,0,0,0)"); cap.addColorStop(1, "rgba(0,0,0,0.78)"); g.fillStyle = cap; g.fillRect(px, py + ph - 140, pw, 140);
+  g.restore();
+  g.strokeStyle = A.accent; g.lineWidth = 5; rr(px, py, pw, ph, 22); g.stroke();
+  txt(V.label, px + 32, py + ph - 34, { size: 36, weight: 800, color: "#fff", shadow: ["rgba(0,0,0,0.8)", 10, 0, 2] });
+  txt("VIEW " + V.id + " / " + String(A.views.length).padStart(2, "0"), px + pw - 32, py + ph - 34, { size: 26, weight: 800, color: A.accent, align: "right", spacing: 3 });
+  // filmstrip
+  const n = A.views.length, gap = 12, tw = (pw - gap * (n - 1)) / n, th = tw * 9 / 16, ty = py + ph + 26;
+  A.views.forEach((v, i) => {
+    const x = px + i * (tw + gap), on = i === state.view, t = thumbs.get(v.src);
+    g.save(); rr(x, ty, tw, th, 10); g.clip(); if (t) g.drawImage(t, x, ty, tw, th); if (!on) { g.fillStyle = "rgba(10,6,30,0.45)"; g.fillRect(x, ty, tw, th); } g.restore();
+    g.strokeStyle = on ? A.accent : "rgba(255,255,255,0.35)"; g.lineWidth = on ? 5 : 2; rr(x, ty, tw, th, 10); g.stroke();
+    hits.push({ x, y: ty, w: tw, h: th, act: () => { state.view = i; state.viewSince = performance.now(); } });
+  });
+  // side panel
+  const sx = 1340, sw = W - 64 - sx, sy = 150;
+  rr(sx, sy, sw, 852, 22); g.fillStyle = "rgba(12,8,40,0.72)"; g.fill(); g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 2; rr(sx, sy, sw, 852, 22); g.stroke();
+  txt("ARENA " + String(state.arena + 1).padStart(2, "0") + " / " + String(ARENAS.length).padStart(2, "0"), sx + 32, sy + 56, { size: 24, weight: 800, color: A.accent, spacing: 4 });
+  g.font = "62px " + FONT_T; const nameSize = Math.min(62, Math.floor(62 * (sw - 64) / Math.max(1, g.measureText(A.name).width))); txt(A.name, sx + 32, sy + 124, { size: nameSize, font: FONT_T, weight: 400, color: "#fff" });
+  pill(sx + 32, sy + 150, 250, 46, A.kind.toUpperCase(), { size: 22, fill: "rgba(255,255,255,0.1)" });
+  const ov = overviews.get(A.id), ow = sw - 64, oh = ov ? ow * ov.height / ov.width : 280;
+  g.save(); rr(sx + 32, sy + 222, ow, oh, 14); g.clip(); if (ov) g.drawImage(ov, sx + 32, sy + 222, ow, oh); g.restore();
+  g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 2; rr(sx + 32, sy + 222, ow, oh, 14); g.stroke();
+  txt("MAP OVERVIEW", sx + 32, sy + 222 + oh + 40, { size: 20, weight: 800, color: "rgba(255,255,255,0.7)", spacing: 4 });
+  const facts = [["Views", A.views.length + " reference renders"], ["Overview", "top-down tactical map"], ["Status", "preview · match play in A6"]];
+  facts.forEach(([k2, v2], i) => { const y = sy + 222 + oh + 96 + i * 50; txt(k2, sx + 32, y, { size: 24, weight: 600, color: "rgba(255,255,255,0.65)" }); txt(v2, sx + sw - 32, y, { size: 24, weight: 800, color: "#fff", align: "right" }); });
+  // footer hints
+  txt("◀ ▶  ARENA      ▲ ▼  VIEW      ENTER  PLAY      ESC  BACK", W / 2, H - 22, { size: 24, weight: 800, color: "rgba(255,255,255,0.8)", align: "center", spacing: 3 });
+  if (now - state.toastAt < 2600) {
+    const a = Math.min(1, (2600 - (now - state.toastAt)) / 400);
+    g.save(); g.globalAlpha = a; rr(W / 2 - 520, 440, 1040, 120, 24); g.fillStyle = "rgba(14,8,44,0.92)"; g.fill(); g.strokeStyle = A.accent; g.lineWidth = 4; rr(W / 2 - 520, 440, 1040, 120, 24); g.stroke(); g.restore();
+    g.save(); g.globalAlpha = a; txt(state.toast, W / 2, 512, { size: 34, weight: 800, color: "#fff", align: "center" }); g.restore();
+  }
+}
+function selectArena(i) { state.arena = (i + ARENAS.length) % ARENAS.length; state.view = 0; state.viewSince = performance.now(); }
+function start() { if (state.scene === "title") { state.scene = "arenas"; state.arena = SLIDES[state.slide].ai; state.view = SLIDES[state.slide].vi; state.viewSince = performance.now(); } else if (state.scene === "arenas") { if (ARENAS[state.arena].id === "map01") { location.href = "match.html"; } else if (ARENAS[state.arena].id === "map02") { location.href = "match.html?map=map02"; } else if (ARENAS[state.arena].id === "map03") { location.href = "match.html?map=map03"; } else { state.toast = ARENAS[state.arena].name + ": real-time 3D build in progress. Family Park is playable."; state.toastAt = performance.now(); } } }
+function back() { if (state.scene === "arenas") { state.scene = "title"; state.slideAt = performance.now(); } }
+
+// ---------- input ----------
+addEventListener("keydown", (e) => {
+  state.lastKey = e.code;
+  if (e.code === "F11" || e.code === "KeyF") { e.preventDefault(); toggleFullscreen(); }
+  else if (e.code === "Enter" || e.code === "Space") { e.preventDefault(); enterFullscreen(); start(); }
+  else if (e.code === "KeyD") state.diag = !state.diag;
+  else if (e.code === "Escape" || e.code === "Backspace") back();
+  else if (state.scene === "arenas") {
+    if (e.code === "ArrowRight") selectArena(state.arena + 1);
+    else if (e.code === "ArrowLeft") selectArena(state.arena - 1);
+    else if (e.code === "ArrowDown") { state.view = (state.view + 1) % ARENAS[state.arena].views.length; state.viewSince = performance.now(); }
+    else if (e.code === "ArrowUp") { const n = ARENAS[state.arena].views.length; state.view = (state.view + n - 1) % n; state.viewSince = performance.now(); }
+  }
+});
+function toBuffer(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+cv.addEventListener("pointermove", (e) => Object.assign(state.pointer, toBuffer(e)));
+cv.addEventListener("pointerdown", (e) => {
+  const p = toBuffer(e); Object.assign(state.pointer, p, { down: true }); enterFullscreen();
+  if (state.scene === "arenas") { const h = hits.find(h => p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h); if (h) h.act(); } else start();
+});
+addEventListener("pointerup", () => { state.pointer.down = false; });
+cv.focus();
+const padPrev = new Map();
+function pollPads() {
+  for (const pad of (navigator.getGamepads ? navigator.getGamepads() : [])) {
+    if (!pad) continue; const prev = padPrev.get(pad.index) || []; const now = pad.buttons.map(b => b.pressed); padPrev.set(pad.index, now);
+    const edge = i => now[i] && !prev[i];
+    if (edge(9) || edge(0)) start(); if (edge(1)) back();
+    if (state.scene === "arenas") { if (edge(15)) selectArena(state.arena + 1); if (edge(14)) selectArena(state.arena - 1); if (edge(13)) { state.view = (state.view + 1) % 8; state.viewSince = performance.now(); } if (edge(12)) { state.view = (state.view + 7) % 8; state.viewSince = performance.now(); } }
+  }
+}
+
+// ---------- frame statistics ----------
+const stats = { frames: 0, t0: performance.now(), times: [], fps: 0, worst: 0, p95: 0, drawMs: 0, drawWorst: 0 };
+function record(dt, drawMs) {
+  stats.times.push(dt); if (stats.times.length > 240) stats.times.shift();
+  stats.drawMs = drawMs; stats.drawWorst = Math.max(stats.drawWorst, drawMs);
+  const now = performance.now();
+  if (now - stats.t0 >= 1000) { stats.fps = stats.frames * 1000 / (now - stats.t0); stats.frames = 0; stats.t0 = now; const s = [...stats.times].sort((a, b) => a - b); stats.worst = s[s.length - 1] || 0; stats.p95 = s[Math.floor(0.95 * (s.length - 1))] || 0; }
+  stats.frames++;
+}
+window.__tossup = { get engine() { return engine; }, stats, state, W, H, FPS, VERSION, buffer: () => ({ width: cv.width, height: cv.height }),
+  go: (scene, arena = 0, view = 0) => { state.scene = scene; state.arena = arena; state.view = view; state.viewSince = performance.now(); state.slideAt = performance.now(); },
+  ready: () => state.scene !== "loading", decoded: () => full.size };
+
+function diag() {
+  g.fillStyle = "rgba(0,0,0,0.72)"; g.fillRect(24, 24, 860, 370);
+  const r = cv.getBoundingClientRect(), lines = [
+    "build " + VERSION, "buffer " + cv.width + "x" + cv.height + "  css " + Math.round(r.width) + "x" + Math.round(r.height) + "  dpr " + devicePixelRatio,
+    "screen " + screen.width + "x" + screen.height + "  window " + innerWidth + "x" + innerHeight,
+    "fullscreen " + (document.fullscreenElement ? "yes" : "no") + (state.fsError ? "  (" + state.fsError.slice(0, 40) + ")" : ""),
+    "present " + stats.fps.toFixed(2) + " fps (target " + FPS + ")  p95 " + stats.p95.toFixed(1) + " ms  worst " + stats.worst.toFixed(1) + " ms",
+    "draw " + stats.drawMs.toFixed(1) + " ms (worst " + stats.drawWorst.toFixed(1) + ")  renders cached " + full.size,
+    "isolated " + crossOriginIsolated + "  webgpu " + ("gpu" in navigator) + "  threads " + (navigator.hardwareConcurrency || "?"),
+    "physics step 1/" + PHYSICS_HZ + " s, deadline " + PHYSICS_DEADLINE_MS.toFixed(3) + " ms", "engine v2.44 wasm " + engine.status + "  " + engine.detail + (engine.ms ? "  " + engine.ms.toFixed(0) + " ms" : ""), "scene " + state.scene + "  last key " + (state.lastKey || "-") ];
+  lines.forEach((l, i) => txt(l, 44, 62 + i * 34, { size: 23, weight: 600, color: "#cfe3ff", font: "ui-monospace, Consolas, monospace" }));
+}
+function draw(now) {
+  if (state.scene === "loading") drawLoading(now);
+  else if (state.scene === "title") drawTitle(now);
+  else if (state.scene === "arenas") drawArenas(now);
+  else { g.fillStyle = "#200"; g.fillRect(0, 0, W, H); txt("Startup error: " + (state.error || "?"), W / 2, H / 2, { size: 32, align: "center" }); }
+  if (state.diag) diag();
+}
+let next = performance.now(), last = next;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (now + 1 < next) return;
+  next += FRAME_MS; if (now - next > FRAME_MS * 4) next = now + FRAME_MS;
+  pollPads(); const t0 = performance.now(); draw(now); record(now - last, performance.now() - t0); last = now;
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

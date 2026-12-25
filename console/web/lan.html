@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<title>TOSS UP / QUALIA — LAN &amp; Constellation lobby</title>
+<style>
+@font-face { font-family: "Lilita One"; src: url("fonts/LilitaOne-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Baloo 2"; src: url("fonts/Baloo2-VariableFont_wght.ttf") format("truetype"); font-weight: 400 800; font-display: block; }
+html, body { margin: 0; min-height: 100%; background: radial-gradient(ellipse at 50% 0%, #3b1d8f 0%, #160a45 60%, #0b0526 100%); color: #fff; font: 20px "Baloo 2", "Segoe UI", sans-serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 48px 56px; }
+h1 { font: 64px "Lilita One", sans-serif; margin: 0; letter-spacing: 1px; } .sub { opacity: .8; margin: 4px 0 28px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0 10px; } th { text-align: left; font-weight: 700; opacity: .7; padding: 0 18px; font-size: 17px; text-transform: uppercase; letter-spacing: 1px; }
+td { background: rgba(20,10,60,.82); padding: 16px 18px; border-top: 2px solid rgba(255,255,255,.18); border-bottom: 2px solid rgba(255,255,255,.18); }
+td:first-child { border-left: 2px solid rgba(255,255,255,.18); border-radius: 18px 0 0 18px; } td:last-child { border-right: 2px solid rgba(255,255,255,.18); border-radius: 0 18px 18px 0; text-align: right; }
+.mode b { color: #ffd84f; } .host { font-weight: 800; font-size: 22px; } .dim { opacity: .65; font-size: 16px; }
+button, select, input { font: 700 20px "Baloo 2", sans-serif; border-radius: 14px; border: 2px solid #fff; padding: 8px 18px; background: #2f7fd8; color: #fff; cursor: pointer; } select, input { background: #241466; }
+.join { background: #e0479a; } .panel { background: rgba(20,10,60,.82); border: 2px solid rgba(255,255,255,.3); border-radius: 22px; padding: 18px 22px; margin-top: 26px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.qf { display: flex; align-items: center; gap: 22px; margin: 0 0 18px; } #qf { font: 34px "Lilita One", sans-serif; padding: 14px 42px; background: linear-gradient(#ffd84f, #ff9f1c); color: #2a1060; border: 3px solid #fff; border-radius: 22px; box-shadow: 0 6px 0 #a3470b; }
+#qfs { font-size: 22px; } #qfs b { color: #ffd84f; } .tag { font-size: 14px; background: #2f7fd8; border-radius: 8px; padding: 1px 8px; margin-left: 6px; }
+.empty { opacity: .7; padding: 24px; } #st { margin-top: 14px; opacity: .85; } .ping { font-weight: 800; } .full { opacity: .5; }
+</style></head><body><main>
+<h1>LAN &amp; CONSTELLATION LOBBY</h1><div class="sub">Serverless: every machine runs its own lobby host. Matches on this network appear automatically.</div>
+<div class="qf"><button id="qf">QUICK FIND</button><div id="qfs">Any mode, fastest match: lowest ping first, then the match closest to starting. If nothing is open, it hosts one for the next player.</div></div>
+<table><thead><tr><th>Host</th><th>Game mode</th><th>Map</th><th>Players</th><th>Ping</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Looking for matches on the local network…</td></tr></tbody></table>
+<div class="panel"><span style="font:28px 'Lilita One'">HOST A MATCH</span>
+<select id="mode"><option value="core">Party Mode · Toss-Up Core (2–8 players)</option><option value="29v29">Exciting Mode · 29 v 29 Full-Roster Clash (humans + AI fill)</option><option value="gauntlet">Exciting Mode · Gauntlet (29 v 29, 5 rounds)</option><option value="fun">Fun Mode · Custom Rules (four JSON pillars)</option><option value="turf4">Party Mode · 4-Way Turf War</option><option value="freeze">Party Mode · Laser Freeze Tag</option><option value="infect">Party Mode · Neon Infection</option><option value="champ">Party Mode · Protect the Champ</option><option value="bracket">Party Mode · 58-Player Arena Bracket</option></select>
+<select id="map"><option value="map01">Family Park</option><option value="map02">Two-Level Fortress</option><option value="map03">Cyber Ring</option></select>
+<select id="peers"><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select>
+<select id="topo"><option value="mesh">Direct mesh</option><option value="const">Constellation (stars bundle inputs)</option></select>
+<input id="rules" placeholder="Fun Mode rules JSON (optional), e.g. {&quot;split&quot;:{&quot;kind&quot;:&quot;ffa&quot;,&quot;roster&quot;:8},&quot;tag&quot;:{&quot;kind&quot;:&quot;freeze&quot;}}" style="width:520px"> <button id="host">Host</button></div><div id="st"></div>
+</main><script type="module">
+const qs = new URLSearchParams(location.search), API = "http://127.0.0.1:" + (qs.get("api") || 8799), CHAR = qs.get("char") || 1, EXTRA = qs.get("extra") || "";
+const MAPS = { map01: "Family Park", map02: "Two-Level Fortress", map03: "Cyber Ring" }, st = (s) => { document.getElementById("st").textContent = s; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function go(room, map, slot, query, star) { const role = star ? "star" : slot === 0 ? "host" : "peer"; location.href = "match.html?map=" + map + "&net=" + role + "&slot=" + slot + "&room=" + encodeURIComponent(room) + "&sig=" + (qs.get("api") || 8799) + "&char=" + CHAR + "&" + query + (EXTRA ? "&" + EXTRA : ""); }
+async function refresh() { try { const L = await (await fetch(API + "/lan/list")).json(); const rows = document.getElementById("rows");
+    if (!L.lan) st("This lobby host runs in loopback-only mode (start it with --lan to see other machines).");
+    if (!L.matches.length) { rows.innerHTML = '<tr><td colspan="6" class="empty">No matches yet on this network. Host one below.</td></tr>'; return; }
+    rows.innerHTML = L.matches.map((m) => { const full = m.players >= m.cap; const label = m.modeLabel || (m.mode + " · " + m.submode); const [md, sm] = label.split(" · ");
+      return `<tr class="${full ? "full" : ""}"><td><div class="host">${esc(m.name)}${m.self ? " (you)" : ""}</div><div class="dim">${esc(m.ip)} · room ${esc(m.room)}</div></td><td class="mode"><b>${esc(md)}</b> · ${esc(sm || "")}${m.topo === "const" ? '<span class="tag">Constellation</span>' : ""}${m.quick ? '<span class="tag">Quick Find</span>' : ""}</td><td>${esc(m.mapName || MAPS[m.map] || m.map)}</td><td>${m.players} / ${m.cap}${m.stars ? ` <span class="dim">+${m.stars} star</span>` : ""}</td><td class="ping">${m.self ? "—" : m.pingMs != null ? m.pingMs.toFixed(0) + " ms" : "…"}</td><td>${m.self || full ? "" : `<button class="join" data-id="${esc(m.id)}">Join</button>`}</td></tr>`; }).join("");
+    for (const b of rows.querySelectorAll("button.join")) b.onclick = async () => { st("Joining…"); const r = await fetch(API + "/lan/join", { method: "POST", body: JSON.stringify({ id: b.dataset.id }) }); const j = await r.json(); if (!r.ok) return st("Could not join: " + j.error); go(j.room, j.map, j.slot, j.query, j.star); };
+  } catch (e) { st("Lobby host not running. Start \"Start TOSS UP LAN Lobby.cmd\" (or node lan-host.mjs --lan) and reload. (" + e.message + ")"); } }
+document.getElementById("qf").onclick = async () => { const s = document.getElementById("qfs"), t0 = performance.now(); s.textContent = "Finding a match…";
+  try { const r = await fetch(API + "/lan/quick", { method: "POST", body: "{}" }); const j = await r.json(); if (!r.ok) { s.textContent = "Quick Find failed: " + j.error; return; }
+    const ms = Math.round(performance.now() - t0); window.__qf = { ...j, clickMs: ms };
+    s.innerHTML = (j.how === "hosted" ? "No open match, so you are now <b>hosting</b> " : "Matched with <b>" + esc(j.owner) + "</b>: ") + "<b>" + esc(j.modeLabel) + "</b> on <b>" + esc(j.mapName || MAPS[j.map]) + "</b> · player " + (j.slot + 1) + " of " + (j.peers + (j.stars || 0)) + " · " + ms + " ms";
+    if (!qs.has("qfstay")) setTimeout(() => go(j.room, j.map, j.slot, j.query, j.star), 1200); } catch (e) { s.textContent = "Lobby host not running (" + e.message + ")"; } };
+document.getElementById("host").onclick = async () => { const mode = document.getElementById("mode").value, map = document.getElementById("map").value, peers = +document.getElementById("peers").value, topo = document.getElementById("topo").value;
+  const sel = document.getElementById("mode"), modeLabel = sel.options[sel.selectedIndex].text.replace(/ \(.*\)$/, ""), rules = mode === "fun" ? (document.getElementById("rules").value || "").trim() : "", query = "peers=" + peers + (mode === "29v29" ? "&mode=29v29" : mode !== "core" ? "&gm=" + mode + (rules ? "&rules=" + encodeURIComponent(rules) : "") : "") + (topo === "const" ? "&topo=const&nvol" : "");
+  const r = await (await fetch(API + "/lan/host", { method: "POST", body: JSON.stringify({ map, mapName: MAPS[map], mode: modeLabel.split(" · ")[0], submode: modeLabel.split(" · ")[1], modeLabel, peers, query }) })).json(); go(r.room, map, 0, query); };
+refresh(); setInterval(refresh, 1000);
+</script></body></html>
