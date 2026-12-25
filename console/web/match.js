@@ -1000,11 +1000,24 @@ function tag(victim, by) { if (GM) { GM.noteHit(victim, by); GM.onTag(victim, by
 function respawn(a) { if (GM) return GM.respawn(a); if (MODE29) { const sl = aiGrid().slots[a.team], p = sl[Math.floor(rnd() * Math.min(sl.length, 30))]; a.x = p[0]; a.z = p[1]; a.vx = a.vz = 0; a.y = 0; a.vy = 0; a.climbing = 0; a.goal = null; a.mode = "herd"; a.mem = null; a.tgt = null; return; } const [sx, sz] = a.team ? SPAWN_B : SPAWN_A; a.x = sx + (rnd() - .5) * 5; a.z = sz + 3 + rnd() * 3; a.vx = a.vz = 0; a.y = 0; a.vy = 0; a.climbing = 0; }
 
 // ---------------------------------------------------------------- input
-const keys = new Set(); let mouseDX = 0, mouseDY = 0, fireReq = false;
+const keys = new Set(); let mouseDX = 0, mouseDY = 0, fireReq = false, mouseLX = null, mouseLY = null;
 addEventListener("keydown", (e) => { keys.add(e.code); if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.code)) e.preventDefault(); onKey(e.code); });
 addEventListener("keyup", (e) => keys.delete(e.code));
-hud.addEventListener("mousedown", (e) => { if (S.scene === "play") { if (document.pointerLockElement !== hud) hud.requestPointerLock?.(); fireReq = true; } else onKey("Enter"); });
-addEventListener("mousemove", (e) => { if (document.pointerLockElement === hud) { mouseDX += e.movementX; mouseDY += e.movementY; } });
+hud.addEventListener("mousedown", (e) => { if (S.scene === "play") { if (document.pointerLockElement !== hud) { const pl = hud.requestPointerLock?.(); if (pl && pl.catch) pl.catch(() => {}); } fireReq = true; } else onKey("Enter"); });
+addEventListener("mousemove", (e) => {
+  if (S.scene === "play") {
+    const locked = document.pointerLockElement === hud;
+    let dx = e.movementX || 0, dy = e.movementY || 0;
+    if (!locked) { // unlocked fallback: mouse aiming works immediately with a visible reticle, even if pointer lock is unavailable
+      if (mouseLX !== null) { if (!dx) dx = e.clientX - mouseLX; if (!dy) dy = e.clientY - mouseLY; }
+      if (Math.abs(dx) > 300 || Math.abs(dy) > 300) dx = dy = 0; // ignore jumps from re-entering the window
+    }
+    if (dx || dy) { mouseDX += dx; mouseDY += dy; }
+  }
+  mouseLX = e.clientX; mouseLY = e.clientY;
+});
+addEventListener("mouseout", (e) => { if (!e.relatedTarget) { mouseLX = null; mouseLY = null; } });
+addEventListener("contextmenu", (e) => { if (S.scene === "play") e.preventDefault(); });
 function onKey(code) {
   if (code === "F11") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); return; }
   if (code === "KeyI") { S.diag = !S.diag; return; }
@@ -1226,6 +1239,7 @@ function shadowPass(fbo, lvp) { gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.view
   gl.useProgram(P_DEPTH.p); gl.uniformMatrix4fv(P_DEPTH.u.uLVP, false, lvp); gl.uniformMatrix4fv(P_DEPTH.u.uM, false, IDENT);
   for (const k in B) { if (NOSHADOW.has(k)) continue; gl.bindVertexArray(B[k].vao); gl.drawElements(gl.TRIANGLES, B[k].count, gl.UNSIGNED_INT, 0); } }
 let animNow = 0;
+let HUDVP = null;
 const DUST = [], dustSteps = new WeakMap();
 function spriteView(a, ang) { const T = spriteTex.get(a.charId); if (!T) return null; const rel = ((ang - a.face) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
   let vi = Math.abs(rel) < Math.PI / 4 ? 0 : Math.abs(rel) > Math.PI * .75 ? 2 : 1; if (a.throwPose > 0 && vi === 0) vi = 3;
@@ -1283,7 +1297,7 @@ function cyPost(orthoTop) { const P = CYPP; if (!P) return; gl.disable(gl.DEPTH_
   gl.activeTexture(gl.TEXTURE0); gl.depthMask(true); gl.enable(gl.DEPTH_TEST); }
 function render() {
   if (CYPP) gl.bindFramebuffer(gl.FRAMEBUFFER, CYPP.sc.f);
-  const view = camera(), CYTOP = MAP === "map03" && (cam.pos[1] > 40 || qs.has("topcam")), proj = CYTOP ? ortho(-24.3 * W / H, 24.3 * W / H, -24.3, 24.3, .2, 600) : persp(55 * Math.PI / 180, W / H, .2, 600), vp = mm(proj, view); const now = performance.now() / 1000;
+  const view = camera(), CYTOP = MAP === "map03" && (cam.pos[1] > 40 || qs.has("topcam")), proj = CYTOP ? ortho(-24.3 * W / H, 24.3 * W / H, -24.3, 24.3, .2, 600) : persp(55 * Math.PI / 180, W / H, .2, 600), vp = mm(proj, view); HUDVP = vp; const now = performance.now() / 1000;
   const dtAnim = animNow ? Math.min(.05, Math.max(0, now - animNow)) : 0; animNow = now;
   for (let i = DUST.length - 1; i >= 0; i--) { const p = DUST[i]; p.age += dtAnim; if (p.age >= p.life) { DUST.splice(i, 1); continue; } p.x += p.vx * dtAnim; p.y += p.vy * dtAnim; p.z += p.vz * dtAnim; p.vy -= .35 * dtAnim; p.vx *= 1 - .9 * dtAnim; p.vz *= 1 - .9 * dtAnim; }
   if (!farShadowDone) { shadowPass(shadowFboF, LVPF); farShadowDone = true; }
@@ -1329,8 +1343,29 @@ function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function txt(s, x, y, o = {}) { const { size = 28, font = FONT_UI, weight = 800, color = "#fff", align = "left", base = "alphabetic", shadow = true, stroke = 0 } = o; g.font = weight + " " + size + "px " + font; g.textAlign = align; g.textBaseline = base; if (stroke) { g.lineJoin = "round"; g.strokeStyle = "rgba(20,8,50,.9)"; g.lineWidth = stroke; g.strokeText(s, x, y); } if (shadow) { g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 8; g.shadowOffsetY = 2; } g.fillStyle = color; g.fillText(s, x, y); g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0; }
 let overview = null, mapThumb = null;
 const ENG = { status: "starting", tick: 0, ok: 0, ms: 0, campaign: 0, last: "", maxMs: 0 };
+function projectHUD(x, y, z) { const m = HUDVP; if (!m) return null;
+  const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
+  if (cw <= .05) return null; return { x: (cx / cw * .5 + .5) * W, y: (.5 - cy / cw * .5) * H, w: cw }; }
+function drawUserTags() {
+  if (!NETG || !NETG.player || !HUDVP) return;
+  for (const a of actors) {
+    if (!a || a === player || a.net === undefined || a.down > 0 || a.gone) continue;
+    const p = projectHUD(a.x, (a.y || 0) + 2.12 + (a.climbPose ? .1 : 0), a.z);
+    if (!p || p.x < -80 || p.x > W + 80 || p.y < -40 || p.y > H + 40) continue;
+    const d = Math.max(1.5, Math.hypot(a.x - cam.pos[0], (a.y || 0) + 1.2 - cam.pos[1], a.z - cam.pos[2]));
+    const size = Math.round(clamp(260 / d, 20, 34)), ph = size * 1.42, x = p.x, y = p.y;
+    g.font = "800 " + size + "px " + FONT_UI; const tw = g.measureText("USER").width, pw = tw + size * .9;
+    g.beginPath(); g.moveTo(x - ph * .22, y + ph * .42); g.lineTo(x, y + ph * .82); g.lineTo(x + ph * .22, y + ph * .42); g.closePath();
+    g.fillStyle = "#e01b2e"; g.strokeStyle = "rgba(20,8,30,.88)"; g.lineWidth = Math.max(2, size * .13); g.fill(); g.stroke();
+    rr(x - pw / 2, y - ph / 2, pw, ph, ph * .32); g.fillStyle = "#e01b2e"; g.fill(); g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = Math.max(2, size * .1); g.stroke();
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 4; g.shadowOffsetY = 1; g.fillStyle = "#fff"; g.fillText("USER", x, y + size * .03);
+    g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  }
+}
 function drawHUD(now) {
   g.clearRect(0, 0, W, H);
+  const cur = S.scene === "play" ? "none" : "crosshair"; if (hud.style.cursor !== cur) hud.style.cursor = cur;
   if (S.scene === "loading") { g.fillStyle = "#160a45"; g.fillRect(0, 0, W, H); txt("Loading " + (qs.get("map") === "map02" ? "Two-Level Fortress" : qs.get("map") === "map03" ? "Cyber Ring" : "Family Park") + "…", W / 2, H / 2, { size: 48, font: FONT_T, weight: 400, align: "center" }); return; }
   if (S.scene === "lobby") return drawLobby(now);
   if (S.scene === "netwait") return drawNetWait();
@@ -1346,6 +1381,7 @@ function drawHUD(now) {
     for (let i = 0; i < 3; i++) { rr(180 + i * 72, H - 74, 62, 20, 10); g.fillStyle = i < player.shields ? "#4fe3ff" : "rgba(255,255,255,.18)"; g.fill(); } txt("SHIELDS", 400, H - 57, { size: 16, color: "rgba(255,255,255,.7)" }); }
   // crosshair
   if (S.scene === "play" && player.down <= 0) { g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 3; const cx = W / 2, cy = H / 2; g.beginPath(); g.arc(cx, cy, 14, 0, 7); g.stroke(); g.beginPath(); g.moveTo(cx - 28, cy); g.lineTo(cx - 18, cy); g.moveTo(cx + 18, cy); g.lineTo(cx + 28, cy); g.moveTo(cx, cy - 28); g.lineTo(cx, cy - 18); g.moveTo(cx, cy + 18); g.lineTo(cx, cy + 28); g.stroke(); }
+  if (S.scene === "play") drawUserTags();
   if (player && player.down > 0 && S.scene === "play") { rr(W / 2 - 300, H / 2 - 70, 600, 140, 30); g.fillStyle = "rgba(20,10,60,.85)"; g.fill(); txt("TAGGED!", W / 2, H / 2 - 4, { size: 64, font: FONT_T, weight: 400, align: "center", color: "#ff7a9a" }); txt("Respawning at Team A spawn in " + player.down.toFixed(1) + " s", W / 2, H / 2 + 44, { size: 26, align: "center" }); }
   // minimap from the map overview
   if (mapThumb) { const mw = 360, mh = 240, mx = W - mw - 40, my = 30; g.save(); rr(mx, my, mw, mh, 20); g.clip(); g.drawImage(mapThumb, mx, my, mw, mh); g.fillStyle = "rgba(10,6,30,.15)"; g.fillRect(mx, my, mw, mh);
