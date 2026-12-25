@@ -40,6 +40,7 @@ document.addEventListener("fullscreenchange", fit);
 
 const state = { scene: "loading", diag: new URLSearchParams(location.search).has("diag"), fsError: "", lastKey: "", pointer: { x: W / 2, y: H / 2, down: false },
   arena: 0, view: 0, viewSince: 0, toast: "", toastAt: -1e9, loaded: 0, total: 1, slide: 0, slideAt: 0 };
+let quitting = false;
 let ARENAS = [], SLIDES = [];
 
 // ---------- assets: fonts, manifest, thumbnails, LRU of full renders ----------
@@ -149,6 +150,25 @@ function pill(x, y, w, h, label, { fill = "rgba(255,255,255,0.14)", stroke = "rg
   rr(x, y, w, h, h / 2); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 3; rr(x, y, w, h, h / 2); g.stroke();
   txt(label, x + w / 2, y + h / 2 + 2, { size, weight, color, align: "center", base: "middle" });
 }
+const QUIT_BTN = { x: W - 64 - 250, y: 30, w: 250, h: 60 };
+function quitHit(p) { return p.x >= QUIT_BTN.x && p.x <= QUIT_BTN.x + QUIT_BTN.w && p.y >= QUIT_BTN.y && p.y <= QUIT_BTN.y + QUIT_BTN.h; }
+function drawQuitButton(now) {
+  const b = QUIT_BTN, hov = quitHit(state.pointer);
+  g.save(); g.shadowColor = hov ? "rgba(255,80,90,.95)" : "rgba(0,0,0,.65)"; g.shadowBlur = hov ? 28 : 14; g.shadowOffsetY = 4;
+  const gr = g.createLinearGradient(0, b.y, 0, b.y + b.h); gr.addColorStop(0, hov ? "#ff5d6b" : "#e93848"); gr.addColorStop(1, hov ? "#d01f31" : "#b31526");
+  rr(b.x, b.y, b.w, b.h, b.h / 2); g.fillStyle = gr; g.fill(); g.restore();
+  g.strokeStyle = "#fff"; g.lineWidth = hov ? 4 : 3; rr(b.x, b.y, b.w, b.h, b.h / 2); g.stroke();
+  rr(b.x + 24, b.y + b.h / 2 - 10, 20, 20, 4); g.fillStyle = "#fff"; g.fill();
+  txt("QUIT GAME", b.x + 60, b.y + b.h / 2 + 2, { size: 26, weight: 800, color: "#fff", base: "middle", spacing: 1 });
+}
+function quitGame() {
+  if (quitting) return; quitting = true;
+  try { window.close(); } catch (e) {}
+  setTimeout(() => { try {
+    document.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0728;color:#fff;font:700 32px sans-serif;text-align:center";
+    document.body.innerHTML = "TOSS UP / QUALIA stopped.<br><span style='font-size:20px;opacity:.7'>You can close this tab.</span>";
+  } catch (e) {} }, 250);
+}
 
 // ---------- scenes ----------
 function drawLoading(now) {
@@ -197,9 +217,10 @@ function drawTitle(now) {
     txt(A.name, x + 14, y + 110, { size: 24, weight: 800, color: "#fff" });
   });
   // corner hints
-  txt("F  fullscreen     D  diagnostics", W - 64, 60, { size: 22, weight: 600, color: "rgba(255,255,255,0.7)", align: "right" });
+  txt("F  fullscreen     D  diagnostics", W - 64, 126, { size: 22, weight: 600, color: "rgba(255,255,255,0.7)", align: "right" });
   // slide progress dots
   for (let i = 0; i < n; i++) { g.fillStyle = i === state.slide ? "#ffd23a" : "rgba(255,255,255,0.35)"; g.beginPath(); g.arc(W / 2 - (n - 1) * 9 + i * 18, 870, i === state.slide ? 5 : 3.5, 0, Math.PI * 2); g.fill(); }
+  drawQuitButton(now);
 }
 const blurCache = new Map();
 function blurred(src) {
@@ -264,6 +285,7 @@ function drawArenas(now) {
     g.save(); g.globalAlpha = a; rr(W / 2 - 520, 440, 1040, 120, 24); g.fillStyle = "rgba(14,8,44,0.92)"; g.fill(); g.strokeStyle = A.accent; g.lineWidth = 4; rr(W / 2 - 520, 440, 1040, 120, 24); g.stroke(); g.restore();
     g.save(); g.globalAlpha = a; txt(state.toast, W / 2, 512, { size: 34, weight: 800, color: "#fff", align: "center" }); g.restore();
   }
+  drawQuitButton(now);
 }
 function selectArena(i) { state.arena = (i + ARENAS.length) % ARENAS.length; state.view = 0; state.viewSince = performance.now(); }
 function start() { if (state.scene === "title") { state.scene = "arenas"; state.arena = SLIDES[state.slide].ai; state.view = SLIDES[state.slide].vi; state.viewSince = performance.now(); } else if (state.scene === "arenas") { if (ARENAS[state.arena].id === "map01") { location.href = "match.html"; } else if (ARENAS[state.arena].id === "map02") { location.href = "match.html?map=map02"; } else if (ARENAS[state.arena].id === "map03") { location.href = "match.html?map=map03"; } else { state.toast = ARENAS[state.arena].name + ": real-time 3D build in progress. Family Park is playable."; state.toastAt = performance.now(); } } }
@@ -284,9 +306,11 @@ addEventListener("keydown", (e) => {
   }
 });
 function toBuffer(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
-cv.addEventListener("pointermove", (e) => Object.assign(state.pointer, toBuffer(e)));
+cv.addEventListener("pointermove", (e) => { const p = toBuffer(e); Object.assign(state.pointer, p); const onQuit = (state.scene === "title" || state.scene === "arenas") && quitHit(p); cv.style.cursor = onQuit ? "pointer" : "default"; });
 cv.addEventListener("pointerdown", (e) => {
-  const p = toBuffer(e); Object.assign(state.pointer, p, { down: true }); enterFullscreen();
+  const p = toBuffer(e); Object.assign(state.pointer, p, { down: true });
+  if ((state.scene === "title" || state.scene === "arenas") && quitHit(p)) { quitGame(); return; }
+  enterFullscreen();
   if (state.scene === "arenas") { const h = hits.find(h => p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h); if (h) h.act(); } else start();
 });
 addEventListener("pointerup", () => { state.pointer.down = false; });
@@ -335,6 +359,7 @@ function draw(now) {
 }
 let next = performance.now(), last = next;
 function loop(now) {
+  if (quitting) return;
   requestAnimationFrame(loop);
   if (now + 1 < next) return;
   next += FRAME_MS; if (now - next > FRAME_MS * 4) next = now + FRAME_MS;

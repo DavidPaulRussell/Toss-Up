@@ -1000,10 +1000,21 @@ function tag(victim, by) { if (GM) { GM.noteHit(victim, by); GM.onTag(victim, by
 function respawn(a) { if (GM) return GM.respawn(a); if (MODE29) { const sl = aiGrid().slots[a.team], p = sl[Math.floor(rnd() * Math.min(sl.length, 30))]; a.x = p[0]; a.z = p[1]; a.vx = a.vz = 0; a.y = 0; a.vy = 0; a.climbing = 0; a.goal = null; a.mode = "herd"; a.mem = null; a.tgt = null; return; } const [sx, sz] = a.team ? SPAWN_B : SPAWN_A; a.x = sx + (rnd() - .5) * 5; a.z = sz + 3 + rnd() * 3; a.vx = a.vz = 0; a.y = 0; a.vy = 0; a.climbing = 0; }
 
 // ---------------------------------------------------------------- input
-const keys = new Set(); let mouseDX = 0, mouseDY = 0, fireReq = false, mouseLX = null, mouseLY = null;
+const keys = new Set(); let mouseDX = 0, mouseDY = 0, fireReq = false, mouseLX = null, mouseLY = null, quitting = false;
+function hudPoint(e) { const r = hud.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+function mouseHud() { if (mouseLX === null || mouseLY === null) return null; const r = hud.getBoundingClientRect(); if (!r.width || !r.height) return null; return { x: (mouseLX - r.left) * W / r.width, y: (mouseLY - r.top) * H / r.height }; }
+function inRect(r, p) { return !!p && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
+function quitGame() { if (quitting) return; quitting = true; try { window.close(); } catch (e) {}
+  setTimeout(() => { try { document.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0728;color:#fff;font:700 32px sans-serif;text-align:center"; document.body.innerHTML = "TOSS UP / QUALIA stopped.<br><span style='font-size:20px;opacity:.7'>You can close this tab.</span>"; } catch (e) {} }, 250); }
 addEventListener("keydown", (e) => { keys.add(e.code); if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.code)) e.preventDefault(); onKey(e.code); });
 addEventListener("keyup", (e) => keys.delete(e.code));
-hud.addEventListener("mousedown", (e) => { if (S.scene === "play") { if (document.pointerLockElement !== hud) { const pl = hud.requestPointerLock?.(); if (pl && pl.catch) pl.catch(() => {}); } fireReq = true; } else onKey("Enter"); });
+hud.addEventListener("mousedown", (e) => {
+  if (S.scene === "play") { if (document.pointerLockElement !== hud) { const pl = hud.requestPointerLock?.(); if (pl && pl.catch) pl.catch(() => {}); } fireReq = true; return; }
+  const p = hudPoint(e);
+  if (S.scene === "paused") { if (inRect(PAUSE_BTNS.quit, p)) { quitGame(); return; } if (inRect(PAUSE_BTNS.resume, p)) { S.scene = "play"; return; } }
+  if (S.scene === "lobby" && inRect(LOBBY_QUIT, p)) { quitGame(); return; }
+  onKey("Enter");
+});
 addEventListener("mousemove", (e) => {
   if (S.scene === "play") {
     const locked = document.pointerLockElement === hud;
@@ -1343,6 +1354,18 @@ function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function txt(s, x, y, o = {}) { const { size = 28, font = FONT_UI, weight = 800, color = "#fff", align = "left", base = "alphabetic", shadow = true, stroke = 0 } = o; g.font = weight + " " + size + "px " + font; g.textAlign = align; g.textBaseline = base; if (stroke) { g.lineJoin = "round"; g.strokeStyle = "rgba(20,8,50,.9)"; g.lineWidth = stroke; g.strokeText(s, x, y); } if (shadow) { g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 8; g.shadowOffsetY = 2; } g.fillStyle = color; g.fillText(s, x, y); g.shadowColor = "transparent"; g.shadowBlur = 0; g.shadowOffsetY = 0; }
 let overview = null, mapThumb = null;
 const ENG = { status: "starting", tick: 0, ok: 0, ms: 0, campaign: 0, last: "", maxMs: 0 };
+const LOBBY_QUIT = { x: W - 64 - 230, y: 34, w: 230, h: 60 };
+const PAUSE_BTNS = { resume: { x: W / 2 - 210, y: H / 2 + 74, w: 420, h: 74 }, quit: { x: W / 2 - 210, y: H / 2 + 168, w: 420, h: 74 } };
+function drawHudButton(r, label, red, hov) {
+  g.save(); g.shadowColor = hov ? (red ? "rgba(255,70,90,.95)" : "rgba(255,225,90,.95)") : "rgba(0,0,0,.6)"; g.shadowBlur = hov ? 26 : 12; g.shadowOffsetY = 4;
+  const gr = g.createLinearGradient(0, r.y, 0, r.y + r.h);
+  if (red) { gr.addColorStop(0, hov ? "#ff5d6b" : "#e93848"); gr.addColorStop(1, hov ? "#d01f31" : "#b31526"); }
+  else { gr.addColorStop(0, hov ? "#ffe46b" : "#ffd23a"); gr.addColorStop(1, hov ? "#ffb42a" : "#ff9a1f"); }
+  rr(r.x, r.y, r.w, r.h, r.h / 2); g.fillStyle = gr; g.fill(); g.restore();
+  g.strokeStyle = "#fff"; g.lineWidth = hov ? 4 : 3; rr(r.x, r.y, r.w, r.h, r.h / 2); g.stroke();
+  if (red) { rr(r.x + 30, r.y + r.h / 2 - 10, 20, 20, 4); g.fillStyle = "#fff"; g.fill(); txt(label, r.x + r.w / 2 + 14, r.y + r.h / 2 + 2, { size: 28, font: FONT_T, weight: 400, color: "#fff", align: "center", base: "middle", spacing: 1 }); }
+  else txt(label, r.x + r.w / 2, r.y + r.h / 2 + 2, { size: 28, font: FONT_T, weight: 400, color: "#2a1060", align: "center", base: "middle", spacing: 1 });
+}
 function projectHUD(x, y, z) { const m = HUDVP; if (!m) return null;
   const cx = m[0] * x + m[4] * y + m[8] * z + m[12], cy = m[1] * x + m[5] * y + m[9] * z + m[13], cw = m[3] * x + m[7] * y + m[11] * z + m[15];
   if (cw <= .05) return null; return { x: (cx / cw * .5 + .5) * W, y: (.5 - cy / cw * .5) * H, w: cw }; }
@@ -1395,7 +1418,12 @@ function drawHUD(now) {
   rr(W - 560, H - 66, 520, 40, 20); g.fillStyle = "rgba(20,10,60,.75)"; g.fill(); txt("QUALIA v2.44 engine · " + ENG.status + " · tick " + ENG.tick + " · parity " + ENG.ok + "/" + ENG.tick + " · " + ENG.ms.toFixed(1) + " ms", W - 545, H - 39, { size: 18, weight: 700, color: ENG.ok === ENG.tick ? "#9dffc0" : "#ff9aa8" });
   txt("WASD move · walk into a wall to climb · E jump · mouse/arrows aim · click/Space throw · Shift sprint · Esc pause", 40, 50, { size: 20, weight: 700, color: "rgba(255,255,255,.85)" });
   if (S.scene === "count") { const n = Math.ceil(S.countdown); txt(n > 0 ? String(n) : "GO!", W / 2, H / 2 + 60, { size: 220, font: FONT_T, weight: 400, align: "center", stroke: 26, color: "#ffd23a" }); }
-  if (S.scene === "paused") { g.fillStyle = "rgba(10,6,30,.55)"; g.fillRect(0, 0, W, H); txt("PAUSED", W / 2, H / 2, { size: 120, font: FONT_T, weight: 400, align: "center", stroke: 20 }); txt("ESC / ENTER resume  ·  Q quit to title", W / 2, H / 2 + 70, { size: 30, align: "center" }); }
+  if (S.scene === "paused") { const mp = mouseHud();
+    g.fillStyle = "rgba(10,6,30,.55)"; g.fillRect(0, 0, W, H);
+    txt("PAUSED", W / 2, H / 2 - 30, { size: 120, font: FONT_T, weight: 400, align: "center", stroke: 20 });
+    txt("ESC / ENTER resume  ·  Q quit to title", W / 2, H / 2 + 32, { size: 26, align: "center", color: "rgba(255,255,255,.85)" });
+    drawHudButton(PAUSE_BTNS.resume, "RESUME", false, inRect(PAUSE_BTNS.resume, mp));
+    drawHudButton(PAUSE_BTNS.quit, "QUIT GAME", true, inRect(PAUSE_BTNS.quit, mp)); }
   if (S.scene === "results") drawResults();
   if (S.diag) { g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(24, 70, 760, 190); [ "frame " + stats.fps.toFixed(2) + " fps  p95 " + stats.p95.toFixed(1) + " ms  render " + stats.renderMs.toFixed(1) + " ms (worst " + stats.renderWorst.toFixed(1) + ")", "sim steps " + Math.round(S.t * 60) + "  balls " + balls.length + "  colliders " + COL.length, "engine " + ENG.status + " campaign " + ENG.campaign + " max " + ENG.maxMs.toFixed(1) + " ms", "engine out " + ENG.last, "player " + (player ? player.x.toFixed(1) + "," + player.z.toFixed(1) : "-") ].forEach((l, i) => txt(l, 40, 104 + i * 32, { size: 20, font: "ui-monospace, monospace", weight: 600, shadow: false })); }
 }
@@ -1408,7 +1436,8 @@ function drawLobby(now) {
   const big = portraits.get(-c.id) || portraits.get(c.id); if (big) { const s = 520 / big.height; g.drawImage(big, px + pw / 2 - big.width * s / 2, 210, big.width * s, big.height * s); }
   txt(String(c.id).padStart(2, "0") + " / 58", px + 30, 780, { size: 22, color: "#ffd23a" }); g.font = "400 64px " + FONT_T; const fs = Math.min(64, Math.floor(64 * (pw - 60) / g.measureText(c.name).width)); txt(c.name, px + 30, 850, { size: fs, font: FONT_T, weight: 400 }); txt(c.role, px + 30, 890, { size: 24, weight: 600, color: "rgba(255,255,255,.85)" });
   rr(px + 30, 920, pw - 60, 66, 33); g.fillStyle = "#ffd23a"; g.fill(); txt("PRESS ENTER TO PLAY", px + pw / 2, 963, { size: 30, font: FONT_T, weight: 400, align: "center", color: "#2a1060" });
-  txt("ARROWS choose  ·  ENTER play  ·  ESC back to title", 64, H - 40, { size: 24, color: "rgba(255,255,255,.85)" }); }
+  txt("ARROWS choose  ·  ENTER play  ·  ESC back to title", 64, H - 40, { size: 24, color: "rgba(255,255,255,.85)" });
+  drawHudButton(LOBBY_QUIT, "QUIT GAME", true, inRect(LOBBY_QUIT, mouseHud())); }
 function drawResults() { g.fillStyle = "rgba(10,6,30,.66)"; g.fillRect(0, 0, W, H); const w = S.over.win; txt(w === 0 ? "VICTORY!" : w === 1 ? "DEFEAT" : "DRAW", W / 2, 300, { size: 150, font: FONT_T, weight: 400, align: "center", stroke: 24, color: w === 0 ? "#ffd23a" : w === 1 ? "#ff7a9a" : "#fff" });
   txt("TEAM A " + S.score[0] + "  —  " + S.score[1] + " TEAM B", W / 2, 390, { size: 48, align: "center" }); const st = S.stats; const rows = [["Throws", st.throws], ["Hits", st.hits], ["Accuracy", st.throws ? Math.round(100 * st.hits / st.throws) + "%" : "–"], ["Orbs", st.orbs], ["Times tagged", st.tagged]];
   rr(W / 2 - 330, 440, 660, 330, 26); g.fillStyle = "rgba(20,10,60,.85)"; g.fill(); rows.forEach(([k, v], i) => { txt(k, W / 2 - 290, 500 + i * 58, { size: 32, weight: 600 }); txt(String(v), W / 2 + 290, 500 + i * 58, { size: 36, align: "right" }); });
@@ -1423,7 +1452,7 @@ async function engineTick() { if (!engine || engBusy || ENG.status !== "live") r
 // ---------------------------------------------------------------- main loop: fixed 1/60 sim, 24 FPS presentation
 const stats = { frames: 0, t0: performance.now(), times: [], fps: 0, p95: 0, renderMs: 0, renderWorst: 0 };
 let next = performance.now(), last = next, acc = 0, simLast = performance.now();
-function loop(now) { requestAnimationFrame(loop); if (window.__pauseLoop) return; if (now + 1 < next) return; next += FRAME_MS; if (now - next > FRAME_MS * 4) next = now + FRAME_MS;
+function loop(now) { if (quitting) return; requestAnimationFrame(loop); if (window.__pauseLoop) return; if (now + 1 < next) return; next += FRAME_MS; if (now - next > FRAME_MS * 4) next = now + FRAME_MS;
   const pad = pollPad(); if (NETG) { NETPAD = pad; NETG.tick(now); acc = 0; simLast = now; } else { acc += Math.min(.25, (now - simLast) / 1000); simLast = now; while (acc >= DT) { const s0 = performance.now(); step(pad); if (S.scene === "play") { AI.simMs.push(performance.now() - s0); if (AI.simMs.length > 20000) AI.simMs.splice(0, 10000); } acc -= DT; if (S.scene === "play" || S.scene === "count") engineTick(); } }
   const t0 = performance.now(); if (!NETG || netRenderNow()) { render(); drawHUD(now); if (NETG) netOverlay(); } const rm = performance.now() - t0; stats.renderMs = rm; if (S.t > 2) stats.renderWorst = Math.max(stats.renderWorst, rm);
   stats.times.push(now - last); if (stats.times.length > 120) stats.times.shift(); last = now; stats.frames++; if (now - stats.t0 >= 1000) { stats.fps = stats.frames * 1000 / (now - stats.t0); stats.frames = 0; stats.t0 = now; const s = [...stats.times].sort((a, b) => a - b); stats.p95 = s[Math.floor(.95 * (s.length - 1))]; } }
