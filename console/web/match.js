@@ -1004,8 +1004,15 @@ const keys = new Set(); let mouseDX = 0, mouseDY = 0, fireReq = false, mouseLX =
 function hudPoint(e) { const r = hud.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
 function mouseHud() { if (mouseLX === null || mouseLY === null) return null; const r = hud.getBoundingClientRect(); if (!r.width || !r.height) return null; return { x: (mouseLX - r.left) * W / r.width, y: (mouseLY - r.top) * H / r.height }; }
 function inRect(r, p) { return !!p && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h; }
-function quitGame() { if (quitting) return; quitting = true; try { window.close(); } catch (e) {}
-  setTimeout(() => { try { document.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0728;color:#fff;font:700 32px sans-serif;text-align:center"; document.body.innerHTML = "TOSS UP / QUALIA stopped.<br><span style='font-size:20px;opacity:.7'>You can close this tab.</span>"; } catch (e) {} }, 250); }
+function quitGame() {
+  if (quitting) return; quitting = true;
+  let hosted = false;
+  try { hosted = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function"); } catch (e) {}
+  const hostQuit = () => { try { window.chrome.webview.postMessage("quit"); } catch (e) {} };
+  if (hosted) { hostQuit(); setTimeout(hostQuit, 120); setTimeout(hostQuit, 400); }
+  try { window.close(); } catch (e) {}
+  setTimeout(() => { try { document.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0728;color:#fff;font:700 32px sans-serif;text-align:center"; document.body.innerHTML = "TOSS UP / QUALIA stopped.<br><span style='font-size:20px;opacity:.7'>" + (hosted ? "Press Alt+F4 if this window is still open." : "You can close this tab.") + "</span>"; } catch (e) {} }, hosted ? 900 : 300);
+}
 addEventListener("keydown", (e) => { keys.add(e.code); if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Tab"].includes(e.code)) e.preventDefault(); onKey(e.code); });
 addEventListener("keyup", (e) => keys.delete(e.code));
 hud.addEventListener("mousedown", (e) => {

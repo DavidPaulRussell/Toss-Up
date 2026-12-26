@@ -163,11 +163,15 @@ function drawQuitButton(now) {
 }
 function quitGame() {
   if (quitting) return; quitting = true;
+  let hosted = false;
+  try { hosted = !!(window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function"); } catch (e) {}
+  const hostQuit = () => { try { window.chrome.webview.postMessage("quit"); } catch (e) {} };
+  if (hosted) { hostQuit(); setTimeout(hostQuit, 120); setTimeout(hostQuit, 400); }
   try { window.close(); } catch (e) {}
   setTimeout(() => { try {
     document.body.style.cssText = "margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0728;color:#fff;font:700 32px sans-serif;text-align:center";
-    document.body.innerHTML = "TOSS UP / QUALIA stopped.<br><span style='font-size:20px;opacity:.7'>You can close this tab.</span>";
-  } catch (e) {} }, 250);
+    document.body.innerHTML = "TOSS UP / QUALIA stopped.<br><span style='font-size:20px;opacity:.7'>" + (hosted ? "Press Alt+F4 if this window is still open." : "You can close this tab.") + "</span>";
+  } catch (e) {} }, hosted ? 900 : 300);
 }
 
 // ---------- scenes ----------
